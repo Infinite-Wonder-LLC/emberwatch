@@ -1,0 +1,54 @@
+{
+  "format": "starforge.sfmusic",
+  "version": 2,
+  "generator_version": "structured_music_v2",
+  "preset": "cave_mystery",
+  "seed": 741,
+  "brief": null,
+  "tempo_bpm": 80,
+  "time_signature": [
+    4,
+    4
+  ],
+  "key": "d",
+  "mode": "minor",
+  "energy": 0.42,
+  "duration_secs": 12,
+  "loop": {
+    "start_secs": 0,
+    "end_secs": 12
+  },
+  "sections": [
+    {
+      "name": "loop",
+      "start_bar": 0,
+      "bar_count": 4
+    }
+  ],
+  "tracks": [
+    {
+      "name": "drums",
+      "role": "drums"
+    },
+    {
+      "name": "bass",
+      "role": "bass"
+    },
+    {
+      "name": "chords",
+      "role": "chords"
+    },
+    {
+      "name": "lead",
+      "role": "lead"
+    }
+  ],
+  "controls": {
+    "tone": {
+      "octave_shift": -1,
+      "bass_db": 1.5
+    },
+    "bass_gain": 0.85,
+    "bass_octave": 1
+  }
+}

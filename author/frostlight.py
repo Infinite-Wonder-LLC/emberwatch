@@ -269,6 +269,8 @@ def seasons(scene, sun):
         puddles=pools,
         rain_streaks=streaks,
         flashes=[38.4, 43.6],
+        thunder_event="storm.thunder",
+        thunder_delay=0.85,
     )
     scene.attach_weather(
         "ground",
@@ -301,6 +303,57 @@ def seasons(scene, sun):
             b.weather_phase(6),
         ],
         repeat=True,
+    )
+
+
+def soundtrack(game):
+    # Rendered from the Music Design recipe in author/.
+    game.audio_asset(
+        "theme",
+        "assets/deep_theme.wav",
+        duration_secs=12,
+        sample_rate=44100,
+        channels=1,
+        loop_start_secs=0,
+        loop_end_secs=12,
+        source_hash="5d3da31331651ca9c753db1c36d5d62a5d410f1b3400337149a56b0ad3392841",
+        confidentiality="public",
+        review_state="approved",
+    )
+    game.audio_bus("music", "Music")
+    game.audio_cue(
+        "trail_theme",
+        asset_id="theme",
+        bus_id="music",
+        volume=0.62,
+        looping=True,
+    )
+    game.scene_audio(
+        "background",
+        cue_id="trail_theme",
+        scene_id="crossing",
+    )
+    game.audio_asset(
+        "rumble",
+        "assets/thunder.wav",
+        duration_secs=4.8,
+        sample_rate=48000,
+        channels=2,
+        source_hash="ee690859b781dba1ee1bddc2a9a87ba1d9c3f9ef7f60c7edc1fef4e4fe040091",
+        confidentiality="public",
+        review_state="approved",
+    )
+    game.audio_bus("weather", "Weather")
+    game.audio_cue(
+        "thunder",
+        asset_id="rumble",
+        bus_id="weather",
+        volume=0.95,
+    )
+    game.event_audio(
+        "strike",
+        cue_id="thunder",
+        event_id="storm.thunder",
     )
 
 
@@ -380,6 +433,7 @@ def project():
         game.sprite_asset(
             asset, f"assets/{asset}.png"
         )
+    soundtrack(game)
     return game.scene(scene, initial=True).build()
 
 

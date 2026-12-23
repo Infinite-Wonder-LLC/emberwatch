@@ -6,7 +6,7 @@
 
 [![The apothecary trail cycles through snow, thaw, rain and autumn leaves](preview.gif)](https://infinite-wonder-llc.github.io/emberwatch/)
 
-Walk with **WASD** or **arrow keys**. Rescue the three sparks near the western lamp, the bend in the path and the eastern lantern. Each rescued spark circles the keeper. Stay through autumn, then walk through orange piles on the path. Leaves lift, scatter and land in new positions. The storm includes two brief lightning flashes.
+Click the game or press a movement key to enable sound. Walk with **WASD** or **arrow keys**. Rescue the three sparks near the western lamp, the bend in the path and the eastern lantern. Each rescued spark circles the keeper. Stay through autumn, then walk through orange piles on the path. Leaves lift, scatter and land in new positions. The storm includes two brief lightning flashes.
 
 Use a desktop browser with WebGPU for the full effects. The page identifies the graphics backend. Canvas 2D has reduced lighting and weather support. The animation above shows a full cycle recorded from the WebGPU canvas at about 5× speed.
 
@@ -25,6 +25,11 @@ Choose a topic beside the game to see the exact function that built that part of
 | [Growth](author/frostlight.py#L149) | Staggered growth and wind across flower beds |
 | [Storm](author/frostlight.py#L228) | Six wet areas and a foreground curtain of rain |
 | [Leaf kicks](author/frostlight.py#L182) | Settled leaves and contact-triggered particle bursts |
+| [Music & thunder](author/frostlight.py#L309) | A looping theme and two thunderclaps triggered by the weather clock |
+
+## Music Design
+
+Open [Deep Theme](author/deep_theme.sfmusic.json) in Starforge’s Music Design editor to inspect the 80 BPM instrumental. The CDK loops the [12-second recording](docs/assets/deep_theme.wav) on the music bus. Each lightning flash schedules [thunder](docs/assets/thunder.wav) 0.85 seconds later on the weather bus. The two sounds have independent levels.
 
 ## What runs where
 
@@ -55,7 +60,7 @@ Python runs at build time. The browser loads the JSON and stock Starforge runtim
 | 12–17 | Snow stays on the ground as the lamps come on. |
 | 17–27 | Melting snow feeds six puddles. Tracks disappear. |
 | 27–36 | 54 flowers grow from their roots in nine beds as the puddles shrink. |
-| 36–46 | Heavy wind-driven rain refills the puddles. Lightning flashes twice. |
+| 36–46 | Heavy rain refills puddles. Two flashes are each followed by thunder. |
 | 46–64 | 108 leaves drift down over two ground layers. Walk across a pile to kick up particles before the next snowfall. |
 
 The background has painted snow on the trees and roof. The additional snow on the trail is dynamic. The leaf percentage tracks seasonal coverage. The kick counter records foot contacts that move settled leaves. This is an authored local forecast, with thaw scheduled separately from sunlight.
@@ -67,6 +72,8 @@ The engine and SDK sources are private. Anyone can play the checked-in browser b
 From the demo repository in PowerShell, run the following commands with the Starforge CLI on PATH.
 
 ```powershell
+# Optional when editing music. Render to a new directory for review.
+starforge audio render --recipe author/deep_theme.sfmusic.json --out target/music-review
 $env:PYTHONPATH = (Resolve-Path ../starforge-drift-main/sdk-python).Path
 uv run --python 3.11 --with "protobuf>=7.35.1" python author/frostlight.py
 uv run python author/guide.py

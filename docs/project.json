@@ -81,6 +81,40 @@
       "id": "puddle",
       "path": "assets/puddle.png",
       "kind": "sprite"
+    },
+    {
+      "id": "theme",
+      "path": "assets/deep_theme.wav",
+      "kind": "audio",
+      "metadata": {
+        "source_hash": "5d3da31331651ca9c753db1c36d5d62a5d410f1b3400337149a56b0ad3392841",
+        "source_kind": "generated_local",
+        "confidentiality": "public",
+        "copyright_review": "approved",
+        "human_review": "approved",
+        "release_review": "approved",
+        "duration_secs": 12.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "loop_start_secs": 0.0,
+        "loop_end_secs": 12.0
+      }
+    },
+    {
+      "id": "rumble",
+      "path": "assets/thunder.wav",
+      "kind": "audio",
+      "metadata": {
+        "source_hash": "ee690859b781dba1ee1bddc2a9a87ba1d9c3f9ef7f60c7edc1fef4e4fe040091",
+        "source_kind": "generated_local",
+        "confidentiality": "public",
+        "copyright_review": "approved",
+        "human_review": "approved",
+        "release_review": "approved",
+        "duration_secs": 4.8,
+        "sample_rate": 48000,
+        "channels": 2
+      }
     }
   ],
   "initial_scene": "crossing",
@@ -488,8 +522,8 @@
                   38.4,
                   43.6
                 ],
-                "thunder_event": "",
-                "thunder_delay": 0.0
+                "thunder_event": "storm.thunder",
+                "thunder_delay": 0.85
               },
               "solar": {
                 "start_hour": 14.0,
@@ -12460,6 +12494,51 @@
           }
         }
       ]
+    }
+  ],
+  "audio_buses": [
+    {
+      "id": "music",
+      "name": "Music"
+    },
+    {
+      "id": "weather",
+      "name": "Weather"
+    }
+  ],
+  "audio_cues": [
+    {
+      "id": "trail_theme",
+      "asset_id": "theme",
+      "bus_id": "music",
+      "settings": {
+        "volume": 0.6200000047683716,
+        "looping": true,
+        "pitch": 1.0
+      }
+    },
+    {
+      "id": "thunder",
+      "asset_id": "rumble",
+      "bus_id": "weather",
+      "settings": {
+        "volume": 0.949999988079071,
+        "pitch": 1.0
+      }
+    }
+  ],
+  "audio_bindings": [
+    {
+      "id": "background",
+      "cue_id": "trail_theme",
+      "kind": "scene",
+      "scene_id": "crossing"
+    },
+    {
+      "id": "strike",
+      "cue_id": "thunder",
+      "kind": "event",
+      "event_id": "storm.thunder"
     }
   ]
 }

@@ -122,3 +122,20 @@ Local WebGPU verification checked 100% snow cover, thaw to 100% wetness,
 growth, rain, two lightning pulses, 9 leaf kicks and a return to snowfall.
 Audio publication requires asset review. Git transport carries the binary
 bundle, PNG sprites, protobuf and gameplay capture together.
+
+## Scene music and thunder
+
+Use the approved thunder from the prior review and render an approved
+instrumental recipe through the Music Design editor model and shared CLI
+renderer. Compare audio bytes before reusing its review. Bind one looping
+scene cue and two delayed one-shots via Python. Keep the stock runtime
+unchanged. Check both formats and playback events in Edge. Revert this
+commit as a unit to restore 5da9895.
+
+The Python scene now binds both sounds. The Music Design model and the
+shared renderer reproduced the public Deep Theme WAV exactly. The owner
+authorized the previously reviewed thunder clip. Both project formats
+validated with 18 assets. The browser test observes media playback
+and timing without providing any sound implementation to the game.
+Git transport publishes the WAVs and protobuf together because the
+connector has no binary upload operation.

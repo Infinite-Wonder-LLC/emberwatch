@@ -21,6 +21,18 @@ with sync_playwright() as driver:
         if (sample.lightning > 0.2 && !window.flashing) window.strikes = (window.strikes || 0) + 1
         window.flashing = sample.lightning > 0.2
     })""")
+    page.add_init_script("""{
+        window.playback = []
+        const play = HTMLMediaElement.prototype.play
+        HTMLMediaElement.prototype.play = function(...args) {
+            this.addEventListener("playing", () => {
+                if (this instanceof HTMLAudioElement) {
+                    playback.push({sound:this, hour:window.sample?.hour})
+                }
+            }, {once:true})
+            return play.apply(this,args)
+        }
+    }""")
     page.goto(url)
     page.wait_for_function(
         "document.querySelector('#backend').textContent.includes('WebGPU')"
@@ -39,6 +51,7 @@ with sync_playwright() as driver:
         "garden": "plant",
         "autumn": "particle_emitter",
         "storm": "puddle",
+        "soundtrack": "scene_audio",
     }.items():
         page.locator(f'[data-topic="{topic}"]').click()
         entry = functions[topic]
@@ -52,7 +65,10 @@ with sync_playwright() as driver:
         )
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.locator('[data-topic="seasons"]').click()
-    page.locator("canvas").focus()
+    page.locator("canvas").click(position={"x": 12, "y": 12})
+    page.wait_for_function(
+        "playback.some(x => x.sound.loop && x.sound.currentTime > 0)"
+    )
 
     def wait_for(condition):
         page.wait_for_function(
@@ -95,5 +111,20 @@ with sync_playwright() as driver:
     walk("ArrowLeft", 0.85)
     wait_for("sample.leaf_kicks > 0 && peakParticles > 0")
     wait_for("value('leaves') < 80 && value('snow') > 0")
+    sounds = page.evaluate("""playback.map(({sound,hour})=>({
+        hour, duration:sound.duration, loop:sound.loop, ended:sound.ended, muted:sound.muted,
+        volume:sound.volume, time:sound.currentTime, paused:sound.paused
+    }))""")
+    print("Playback", sounds, flush=True)
+    theme = [s for s in sounds if s["loop"]]
+    thunder = [s for s in sounds if not s["loop"]]
+    assert len(theme) == 1 and theme[0]["duration"] == 12 and not theme[0]["paused"]
+    assert len(thunder) == 2 and all(s["ended"] for s in thunder)
+    for sound, strike in zip(thunder, (38.4, 43.6)):
+        elapsed = ((sound["hour"] - 14) % 24) * 64 / 24
+        assert (
+            abs(elapsed - strike - 0.85) < 0.5 and abs(sound["duration"] - 4.8) < 0.01
+        )
+    assert all(s["volume"] > 0 and not s["muted"] for s in sounds)
     assert not errors, errors
     browser.close()

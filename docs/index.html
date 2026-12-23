@@ -52,7 +52,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07111d;padd
 <p id="status" role="status">Loading Starforge Drift…</p>
 <section aria-label="Live engine readings"><b id="clock">—</b><span>Snow <output id="snow">—</output></span><span>Wetness <output id="wet">—</output></span><span>Growth <output id="growth">—</output></span><span>Leaves <output id="leaves">—</output></span><span>Footprints <output id="tracks">—</output></span><span>Leaf kicks <output id="kicks">—</output></span></section>
 
-<p>Walk with <b>WASD</b> or the <b>arrow keys</b>. Collect the three sparks. In autumn, walk through the orange leaf piles to scatter them. Watch for two lightning flashes during the storm.</p>
+<p>Click the scene or press a movement key to enable music and thunder. Walk with <b>WASD</b> or the <b>arrow keys</b>. Collect the three sparks. In autumn, walk through the orange leaf piles to scatter them. Listen for thunder just after each lightning flash.</p>
 <div class="controls"><small>64-second loop</small> Snowfall → Thaw → Bloom → Thunderstorm → Autumn leaves</div>
 </article>
 <aside aria-label="Python CDK source">
@@ -61,19 +61,21 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07111d;padd
 <button data-topic="seasons">Seasons</button><button data-topic="daylight">Sun &amp; lamps</button><button data-topic="companion">Wisp</button>
 <button data-topic="shadows">Shadows</button><button data-topic="surface">Relief &amp; water</button><button data-topic="sparks">Pickups</button>
 <button data-topic="garden">Growth</button><button data-topic="storm">Storm</button><button data-topic="autumn">Leaf kicks</button>
+<button data-topic="soundtrack" style="grid-column:1/-1">Music &amp; thunder</button>
 </div>
 <p id="hint" aria-live="polite"></p>
 <pre id="source" tabindex="0" aria-label="Python source">Loading Python…</pre>
 </aside>
 </div>
 <footer><span id="backend">Starforge Drift · Rust / WebAssembly</span>
-<nav><a href="project.json">Scene JSON</a><a href="project.pb" download>Protobuf</a><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/BUILD.md">Engine build ↗</a></nav></footer>
+<nav><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/author/deep_theme.sfmusic.json">Music recipe ↗</a><a href="project.json">Scene JSON</a><a href="project.pb" download>Protobuf</a><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/BUILD.md">Engine build ↗</a></nav></footer>
 <p>Python builds the scene. The stock Starforge runtime runs the game and sends the readings above to this page. Select a topic to inspect the Python while you play.</p>
 </main>
 <script type="module">
 const el = id => document.getElementById(id)
 const percent = n => Math.round(n*100)+'%'
 const hints = {
+  soundtrack:"The Music Design editor supplies the 12-second instrumental loop. The storm plays thunder on a separate channel 0.85 seconds after each flash.",
   garden:"Watch plants along the banks grow from their roots. Each bed blooms in stages as the weather controller raises its growth level.",
   storm:"Water collects in six low spots as snow melts or rain falls. Watch the puddles shrink when the ground dries.",
   autumn:"Leaves drift down and settle in piles. Walk through a pile to push the leaves forward and send a burst of smaller leaves into the air.",
