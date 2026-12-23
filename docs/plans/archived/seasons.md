@@ -92,3 +92,22 @@ footprints and a weather loop. See BUILD.md. Restore afafeb2 as a unit to
 roll back the scene and host together. Git transport is needed to publish
 the compiled binary alongside the scene because the connector lacks a
 binary upload operation.
+
+## Python CDK walkthrough
+
+Keep the same Frostlight scene, artwork, controls and stock host. Give the
+engine and Python source priority on Pages. Add a CDK light animation and
+show real source excerpts next to the canvas for solar lighting, shadows,
+relief, seasons and pickup behavior. No game-specific runtime code. Validate
+both project formats, confirm the compiled host stays identical and exercise
+the source views, pickups and a season loop in Edge. Revert this change as
+one unit to return to bfd17b0.
+
+Implemented in author/frostlight.py and author/guide.py. Six source views
+show the original Python and link to the exact GitHub lines. Compared the
+scene with bfd17b0. Only the wisp light animation changed in project data.
+The stock runtime and asset files are unchanged. Both formats passed CLI
+validation. Local Edge WebGPU tests collected all three sparks, counted 16
+footprints, verified thaw and observed leaves accumulate then recede as
+snow returned. The GitHub connector cannot publish the binary protobuf
+and recorded GIF together, so publish the commit through Git.

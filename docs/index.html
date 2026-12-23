@@ -2,47 +2,104 @@
 <html lang="en" data-starforge-game="authored">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frostlight · Starforge Drift</title>
+<title>Starforge Drift · Python CDK · Frostlight</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
-body{background:#080f1c;color:#f5eee3;font:15px/1.5 system-ui;margin:0;min-height:100svh;display:grid;place-items:center}
-main{width:min(1120px,95vw,max(700px,calc(172vh - 430px)));padding:18px 0}
-header,footer,section,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-header{margin-bottom:14px}
-small{color:#ffbc72;font-size:11px;letter-spacing:.18em;font-weight:bold}
-h1{font:bold clamp(28px,4vw,40px)/1.1 Georgia,serif;margin:2px 0}
-canvas{display:block;width:100%;aspect-ratio:16/9;height:auto;touch-action:none;image-rendering:pixelated;outline:1px solid #364966}
-section{padding:12px 0;border-bottom:1px solid #2b3951;font-variant-numeric:tabular-nums;color:#b0c5de}
-b,output{color:#ffd093}
-a{color:#9fe6f6;text-underline-offset:4px}
-footer,p{color:#afc0d7;font-size:14px}
-button{background:#18243b;color:inherit;border:1px solid #3e506a;border-radius:6px;padding:8px 13px;font:inherit;cursor:pointer}
-button:hover{border-color:#ffc171}
-#quest{font-weight:bold}
+:root{color-scheme:dark;--gold:#ffd397;--blue:#a4e7f7;--rule:#2c4052;--dim:#a9bdd0}
+body{background:#09121d;color:#f8f4ea;font:15px/1.5 system-ui;margin:0}
+main{width:min(1450px,94vw);margin:clamp(18px,4vh,56px) auto}
+header,footer,section,nav,.controls,.file{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{margin-bottom:22px}
+small{color:var(--gold);font:700 12px monospace;letter-spacing:.15em;text-transform:uppercase}
+h1{font:normal clamp(28px,3vw,43px)/1.2 Georgia,serif;margin:6px 0 0}
+h1 span{color:var(--dim);font:normal 0.65em system-ui}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,31vw,455px);gap:24px}
+article,aside{min-width:0}
+canvas{display:block;width:100%;aspect-ratio:16/9;height:auto;touch-action:none;image-rendering:pixelated;outline:1px solid var(--rule)}
+section{padding:15px 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;color:var(--dim)}
+b,output{color:var(--gold)}
+output{font-weight:600}
+a{color:var(--blue);text-underline-offset:4px}
+footer,p,.controls{color:var(--dim);font-size:14px}
+footer{border-top:1px solid var(--rule);margin-top:20px;padding-top:14px}
+nav{gap:18px}
+button{background:#122134;color:inherit;border:1px solid #364c62;border-radius:5px;padding:7px 11px;font:inherit;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--gold)}
 #status:empty{display:none}
-#status{color:#ffd093}
-@media(max-width:650px){section{font-size:13px;gap:6px 12px}main{width:94vw}body{align-items:start}}
-summary{cursor:pointer;color:#9fe6f6}details{margin-top:12px;font-size:14px}
-pre{overflow:auto;background:#101e32;color:#ffdfae;padding:14px;max-height:40vh}
+#status{color:var(--gold)}
+aside{background:#0e1b2b;border:1px solid var(--rule);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.file{padding:14px 16px;font:14px monospace;border-bottom:1px solid var(--rule)}
+.topics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:14px 14px 0}
+.topics button{font-size:13px;padding:7px 2px}
+button[aria-pressed=true]{background:var(--gold);color:#152336;font-weight:700;border-color:transparent}
+#hint{margin:12px 16px;min-height:4.5em;color:#dbe7f2}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07111d;padding:14px 16px;overflow:auto;font:clamp(12px,0.95vw,14px)/1.6 Consolas,monospace;flex:1 1 265px;max-height:55vh;scrollbar-color:#385169 transparent}
+.fn{color:var(--blue)}.num{color:var(--gold)}.str{color:#aed7ad}.comment{color:#97aec3}
+@media(max-width:1020px){.grid{grid-template-columns:1fr;gap:14px}#hint{min-height:0}pre{flex-basis:330px}section{font-size:14px}}
+@media(max-width:600px){section{font-size:13px;gap:8px}#clock{width:100%}header{margin-bottom:12px}nav{gap:12px}pre{padding:12px;font-size:12px}h1 span{display:block}}
 </style>
 <main>
-<header><div><small>STARFORGE DRIFT &nbsp; / &nbsp; PYTHON CDK</small><h1>Frostlight</h1></div>
-<nav><output id="quest">Find the three sparks</output><button onclick="location.reload()">Restart</button></nav></header>
+<header>
+<div><small>Starforge Drift &nbsp; / &nbsp; Python CDK</small>
+<h1>Frostlight <span>Lighting &amp; seasons</span></h1></div>
+<nav><output id="quest">Find the three sparks</output><button onclick="location.reload()">Restart</button></nav>
+</header>
+<div class="grid">
+<article>
 <canvas id="starforge-canvas" width="768" height="432" tabindex="0" aria-label="Snowy apothecary trail. Walk with WASD or the arrow keys."></canvas>
 <div id="starforge-safe-area-probe" hidden></div>
 <p id="status" role="status">Loading Starforge Drift…</p>
 <section aria-label="Live engine readings"><b id="clock">—</b><span>Snow <output id="snow">—</output></span><span>Wetness <output id="wet">—</output></span><span>Leaves <output id="leaves">—</output></span><span>Footprints <output id="tracks">—</output></span></section>
-<p>Walk with <b>WASD</b> or the <b>arrow keys</b>. Collect three sparks along the stone path. Watch snow fill your tracks, thaw into water and give way to flowers and autumn leaves.</p>
-<footer><span id="backend">Starforge Drift · Rust / WebAssembly</span><nav><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/author/frostlight.py">Python scene</a><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/BUILD.md">Engine build</a></nav></footer>
-<details><summary>See the Python behind the wisp, sparks and weather</summary>
-<p>Python sets the orbit, pickup distance, shadows, bounce and weather schedule. Starforge simulates the weather, footprints and sunlight in Rust. The readings above come from the engine at the keeper’s position.</p>
-<pre id="source">Loading forecast…</pre><a href="project.json">Synthesized JSON</a> · <a href="project.pb" download>Download protobuf</a>
-</details></main>
+
+<p>Walk with <b>WASD</b> or the <b>arrow keys</b>. Collect the three amber sparks. Follow the blue light past rocks and lanterns to see the shadows move.</p>
+<div class="controls"><small>64-second loop</small> Snowfall → Thaw → Bloom → Rain → Autumn leaves</div>
+</article>
+<aside aria-label="Python CDK source">
+<div class="file"><strong>frostlight.py</strong><a id="github" href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/author/frostlight.py">View on GitHub ↗</a></div>
+<div class="topics" role="group" aria-label="Explore the Python source">
+<button data-topic="seasons">Seasons</button><button data-topic="daylight">Sun &amp; lamps</button><button data-topic="companion">Wisp</button>
+<button data-topic="shadows">Shadows</button><button data-topic="surface">Relief &amp; water</button><button data-topic="sparks">Pickups</button>
+</div>
+<p id="hint" aria-live="polite"></p>
+<pre id="source" tabindex="0" aria-label="Python source">Loading Python…</pre>
+</aside>
+</div>
+<footer><span id="backend">Starforge Drift · Rust / WebAssembly</span>
+<nav><a href="project.json">Scene JSON</a><a href="project.pb" download>Protobuf</a><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/BUILD.md">Engine build ↗</a></nav></footer>
+<p>Python builds the scene. The stock Starforge runtime runs the game and sends the readings above to this page. Select a topic to inspect the Python while you play.</p>
+</main>
 <script type="module">
 const el = id => document.getElementById(id)
 const percent = n => Math.round(n*100)+'%'
-fetch('forecast.txt').then(r=>{if(!r.ok) throw Error();return r.text()}).then(s=>el('source').textContent=s).catch(()=>el('source').textContent='Forecast unavailable. Follow the Python scene link above.')
+const hints = {
+  seasons:'Walk in fresh snow. Watch tracks fill, snow melt into water and leaves gather on the path. Each weather phase gives its duration in seconds.',
+  daylight:'Seven lamps follow the sun. Watch them brighten as daylight fades and the night tint turns the village blue.',
+  companion:'The blue wisp circles the keeper. Its light expands and contracts every 3.2 seconds as its intensity changes.',
+  shadows:'Eight cylinders cast ray-traced shadows from the wisp. The bounce settings control how much indirect light returns and how far it reaches.',
+  surface:'A relief map gives the ground depth under moving light. The water color selects which pixels catch glints.',
+  sparks:'Walk within 0.9 world units of a spark to start its orbit. The probe on the keeper reports the collection count and local weather.'
+}
+const buttons = [...document.querySelectorAll("[data-topic]")]
+function showTopic(guide, topic) {
+  const {line,code} = guide[topic]
+  buttons.forEach(button => button.setAttribute("aria-pressed",button.dataset.topic===topic))
+  el("hint").textContent=hints[topic]
+  el("github").hash="L"+line+"-L"+(line+code.split("\n").length-1)
+  const source=el("source")
+  source.replaceChildren()
+  for (const part of code.split(/(#[^\n]*|"[^"]*"|\b[0-9]+(?:\.[0-9]+)?\b|\b\w+(?=\())/g)) {
+    const span=document.createElement("span")
+    span.textContent=part
+    span.className=part.startsWith("#")?"comment":part.startsWith('"')?"str":/^\d/.test(part)?"num":/^\w+$/.test(part)?"fn":""
+    source.append(span)
+  }
+  source.scrollTo(0,0)
+}
+fetch("guide.json").then(r=>r.json()).then(guide=>{
+  for(const button of buttons) button.onclick=()=>showTopic(guide,button.dataset.topic)
+  showTopic(guide,"seasons")
+}).catch(()=>{el("source").textContent="Open frostlight.py on GitHub to see the source."})
 let live = false
 window.addEventListener('starforge-diagnostics', event => {
   const {hour,snow,wetness:wet,leaves,tracks,collected:count,rain,snowfall:flakes}=JSON.parse(event.detail)

@@ -1,12 +1,27 @@
-# Frostlight
+# Starforge Drift · Python CDK
+
+**Frostlight** is a playable lighting and seasons showcase. Python builds the scene. The stock Starforge Drift engine runs it without a game-specific Rust plugin.
 
 **[Play Frostlight on GitHub Pages](https://infinite-wonder-llc.github.io/emberwatch/)** · [Python CDK scene](author/frostlight.py) · [Engine build](BUILD.md)
 
-[![A keeper crosses the apothecary trail through snow, thaw, rain and autumn leaves](preview.gif)](https://infinite-wonder-llc.github.io/emberwatch/)
+[![The apothecary trail cycles through snow, thaw, rain and autumn leaves](preview.gif)](https://infinite-wonder-llc.github.io/emberwatch/)
 
 Walk with **WASD** or **arrow keys**. Rescue the three sparks near the western lamp, the bend in the path and the eastern lantern. Each rescued spark circles the keeper. Watch the blue wisp pass behind a rock as the sun sets.
 
-Use a desktop browser with WebGPU for the full effects. The page identifies the graphics backend. Canvas 2D has reduced lighting and weather support. The animation above is an accelerated recording of the game.
+Use a desktop browser with WebGPU for the full effects. The page identifies the graphics backend. Canvas 2D has reduced lighting and weather support. The animation above shows a full cycle recorded from the WebGPU canvas at 5× speed.
+
+## Explore the Python as you play
+
+Choose a topic beside the game to see the exact function that built that part of the scene. Switching topics leaves the game running.
+
+| Topic | What to watch |
+| --- | --- |
+| [Seasons](author/frostlight.py#L148) | Footprints, fresh snow, thaw, spring flowers, rain and persistent leaf cover |
+| [Sun & lamps](author/frostlight.py#L38) | Seven lamps responding to a 64-second day |
+| [Wisp](author/frostlight.py#L70) | An orbiting blue light that pulses every 3.2 seconds |
+| [Shadows](author/frostlight.py#L95) | Ray-traced shadows from eight cylinders and indirect bounce light |
+| [Relief & water](author/frostlight.py#L21) | The ground relief map and water glints |
+| [Pickups](author/frostlight.py#L123) | Contact-triggered orbits and live diagnostic readings |
 
 ## What runs where
 
@@ -51,6 +66,7 @@ From the demo repository in PowerShell, run the following commands with the Star
 ```powershell
 $env:PYTHONPATH = (Resolve-Path ../starforge-drift-main/sdk-python).Path
 uv run --python 3.11 --with "protobuf>=7.35.1" python author/frostlight.py
+uv run python author/guide.py
 starforge validate docs/project.json
 starforge validate docs/project.pb
 $env:CARGO_PROFILE_RELEASE_LTO = "off"
@@ -62,4 +78,4 @@ Copy-Item target/web/starforge_game.js,target/web/starforge_game_bg.wasm docs/
 uv run python -m http.server 8000 --directory docs
 ```
 
-Open [localhost](http://localhost:8000). The [build record](BUILD.md) identifies the engine revision, runtime hashes and browser checks. The Frostlight backdrop was generated with OpenAI image generation. The project adds a surface map, foreground mask, keeper sprite, spark and seasonal layers. No Dreamworld assets are distributed.
+Open [localhost](http://localhost:8000). Changes to the scene only require the two Python scripts and validation. Reuse the checked-in WebAssembly files unless the engine changes. The [build record](BUILD.md) identifies the engine revision, runtime hashes and browser checks. The Frostlight backdrop was generated with OpenAI image generation. The project adds a surface map, foreground mask, keeper sprite, spark and seasonal layers. No Dreamworld assets are distributed.

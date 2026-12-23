@@ -965,6 +965,20 @@
               "intensity": 1.649999976158142,
               "falloff": 2.0
             },
+            "point_light_animation": {
+              "period_seconds": 3.200000047683716,
+              "phase_offset": 0.0,
+              "time_domain": "scaled",
+              "easing": "smooth_step",
+              "radius": {
+                "min": 3.200000047683716,
+                "max": 4.400000095367432
+              },
+              "intensity": {
+                "min": 1.149999976158142,
+                "max": 2.1500000953674316
+              }
+            },
             "light_shadows": {
               "elevation": 1.28,
               "half_width": 0.23,

@@ -1,6 +1,9 @@
 """Run with uv run --with playwright python verify.py [URL] on a WebGPU desktop with Edge."""
 
+import json
 import sys
+from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
 url = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000/"
@@ -9,25 +12,63 @@ with sync_playwright() as driver:
     page = browser.new_page(viewport={"width": 1120, "height": 870})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.on(
+        "console", lambda msg: errors.append(msg.text) if msg.type == "error" else None
+    )
     page.add_init_script("""window.addEventListener('starforge-diagnostics', event => {
         window.sample = JSON.parse(event.detail)
     })""")
     page.goto(url)
-    page.wait_for_function("document.querySelector('#backend').textContent.includes('WebGPU')")
-    page.click("summary")
-    page.wait_for_function("document.querySelector('#source').textContent.includes('attach_weather')")
-    page.click("summary")
+    page.wait_for_function(
+        "document.querySelector('#backend').textContent.includes('WebGPU')"
+    )
+    root = Path(__file__).resolve().parent
+    functions = json.loads((root / "docs/guide.json").read_bytes())
+    script = (root / "author/frostlight.py").read_text(encoding="utf-8").splitlines()
+    page.wait_for_selector('[data-topic="seasons"][aria-pressed=true]')
+    for topic, method in {
+        "seasons": "attach_weather",
+        "daylight": "solar_cycle",
+        "companion": "attach_point_light_animation",
+        "shadows": "attach_light_bounce",
+        "surface": "attach_sprite_relief",
+        "sparks": "pickup_radius",
+    }.items():
+        page.locator(f'[data-topic="{topic}"]').click()
+        entry = functions[topic]
+        start = entry["line"]
+        end = start + len(entry["code"].splitlines()) - 1
+        text = page.locator("#source").text_content()
+        assert text == "\n".join(script[start - 1 : end]) == entry["code"]
+        assert method in text
+        assert (
+            page.locator("#github").get_attribute("href").endswith(f"#L{start}-L{end}")
+        )
+        assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    page.locator('[data-topic="seasons"]').click()
+    page.locator("canvas").focus()
 
     def wait_for(condition):
-        page.wait_for_function("() => { const value = id => parseInt(document.getElementById(id).textContent); return " + condition + " }", timeout=90000)
-        print(page.locator("section").inner_text().replace("\n", " "), flush=True)
+        page.wait_for_function(
+            "() => { const value = id => parseInt(document.getElementById(id).textContent); return "
+            + condition
+            + " }",
+            timeout=90000,
+        )
+        print(
+            page.locator("section").inner_text().replace("\n", " "),
+            page.locator("#quest").inner_text(),
+            flush=True,
+        )
 
     wait_for("value('snow') > 45")
+
     def walk(key, seconds):
         start = page.evaluate("sample.hour")
         page.keyboard.down(key)
-        page.wait_for_function("end => sample.hour >= end", arg=start + seconds * 24 / 64)
+        page.wait_for_function(
+            "end => sample.hour >= end", arg=start + seconds * 24 / 64
+        )
         page.keyboard.up(key)
 
     walk("ArrowLeft", 0.72)

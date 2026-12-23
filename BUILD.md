@@ -18,7 +18,7 @@ are scene totals. The collection count excludes the permanent companion.
 Both files passed Rust CLI validation with one scene and eight assets.
 Edge selected WebGPU. Keyboard checks collected all three sparks, left
 16 footprints, observed snow melt into water and saw leaf coverage build
-and recede. The README preview is from the earlier plugin-based build.
+and recede. The README preview records the stock WebGPU canvas. The source viewer reads functions extracted by author/guide.py. The browser only selects and highlights those excerpts.
 The public bundle contains compiled WebAssembly and embedded shaders.
 Engine and CDK sources remain private. Hashes identify the deployed
 files. Independent compilation requires private checkout access.
@@ -30,6 +30,7 @@ on Windows with Edge and WebGPU. Expect just over one simulation minute.
 
 - `docs/starforge_game_bg.wasm`  `24e17cec2311635d23fce4c56c78c12d008e2789046455d46bf9298b1956fbfe`
 - `docs/starforge_game.js`  `3ea4e0103dbdeb34211e506800a03a058a47e99a7eb43fa43fb64925495a6174`
-- `docs/project.json`  `be13c891a2a4a93428f14a203d6c1269639d282f7b980767fe47ec2ec4f96ef0`
-- `docs/project.pb`  `f407ad2dbe3e153139bf25ba48386ca698142f5c3fc38d073d44dc0c2cc6af54`
-- `author/frostlight.py`  `f1e91324b86bb8095ee7c75e7b2c3e3158c53bd6db27a4f03e5e0d065c84eadd`
+- `docs/project.json`  `45d2a98eb400e4ec9afc0b00802e33a254ca21455af4e69aee08e91c58f77920`
+- `docs/project.pb`  `374898d4825f56f97ed38ccf9dc47f0a19ae7c7ccfe475696486e6e71b2ab342`
+- `author/frostlight.py`  `4e38aae57308ace132a3ec1783c68264c2d04326a1b4895fc32c18c8e2631330`
+- `docs/guide.json`  `6344d4e2feefc40297914e6f8fe7bb05984991f8a2035989e401b4f27e253cb2`
