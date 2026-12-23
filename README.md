@@ -1,6 +1,6 @@
 # Frostlight
 
-**[Play Frostlight on GitHub Pages](https://infinite-wonder-llc.github.io/emberwatch/)** · [Python CDK scene](author/frostlight.py) · [Rust game plugin](game/src/lib.rs)
+**[Play Frostlight on GitHub Pages](https://infinite-wonder-llc.github.io/emberwatch/)** · [Python CDK scene](author/frostlight.py) · [Engine build](BUILD.md)
 
 [![A keeper crosses the apothecary trail through snow, thaw, rain and autumn leaves](preview.gif)](https://infinite-wonder-llc.github.io/emberwatch/)
 
@@ -12,12 +12,22 @@ Use a desktop browser with WebGPU for the full effects. The page identifies the 
 
 | Layer | Responsibility |
 | --- | --- |
-| [Python CDK](author/frostlight.py) | Defines the camera, scene, player, collision walls, lights, weather, vegetation and 64-second solar cycle. Produces [JSON](docs/project.json) and [protobuf](docs/project.pb). |
-| [Rust game plugin](game/src/lib.rs) | Connects the landscape, packed relief texture and eight shadow casters. Requests a diffuse bounce, moves the wisp, handles spark collection and reports engine readings. |
-| Starforge Drift | Runs the scene, input, collision, fixed steps, solar lighting, lamp gain, precipitation, snowpack, footprints, wetness, vegetation levels and renderer. |
-| [Browser page](docs/index.html) | Loads the compiled game and shows live Rust readings and the CDK excerpt. Python runs at build time. |
+| [Python CDK](author/frostlight.py) | Defines the map, player, lights, relief, shadow cylinders, bounce, orbits, pickup distances, probe and seasonal forecast. Produces [JSON](docs/project.json) and [protobuf](docs/project.pb). |
+| Starforge Drift | Loads the scene, handles input and collisions, moves lights, collects sparks, simulates sunlight, precipitation, snowpack, footprints, wetness and vegetation, and renders the frame. |
+| [Browser page](docs/index.html) | Starts the stock WebAssembly runtime with the authored host, displays engine readings and shows a Python excerpt. |
 
-The browser loads the JSON. Watch for the Starforge renderer message in the browser console. The game calls the engine’s browser entry point directly. The simulation and rendering run in the compiled WebAssembly module. The earlier standalone renderer and video comparison have been retired.
+## How a spark works
+
+Each spark starts at a landmark. This line in the Python scene tells the engine when to start its orbit.
+
+```python
+scene.attach_orbit(f"ember{i}", target="keeper", radii=(0.66, 0.4), speed=2,
+                   phase=i * tau / 3, pickup_radius=0.9)
+```
+
+The first time the keeper walks within 0.9 world units, the spark joins the orbit. The three phases space them evenly. The blue wisp has no pickup radius, so it follows immediately. The engine samples the keeper with `attach_diagnostics` and reports the number collected through the `starforge-diagnostics` browser event.
+
+Python runs at build time. The browser loads the JSON and stock Starforge runtime. There is no game-specific Rust crate. See [the build record](BUILD.md) to verify the files.
 
 ## One minute on the trail
 
@@ -34,7 +44,7 @@ The background has painted snow on the trees and roof. The additional snow on th
 
 ## Build and verify
 
-The engine and SDK sources are private. Anyone can play the checked-in browser build. Rebuilding requires an authorized checkout of Starforge Drift at revision `558cddc970e43627a8e0a5235c255b9233fcca55` in a sibling directory called `starforge-drift-main`, Python 3.11 with the SDK dependencies, Rust with the wasm32-unknown-unknown target and wasm-pack.
+The engine and SDK sources are private. Anyone can play the checked-in browser build. Rebuilding requires an authorized checkout of Starforge Drift at revision `36701172a2452a5f3f79c33104c060f4c540a073` in a sibling directory called `starforge-drift-main`, Python 3.11 with the SDK dependencies, Rust with the wasm32-unknown-unknown target and wasm-pack.
 
 From the demo repository in PowerShell, run the following commands with the Starforge CLI on PATH.
 
@@ -43,8 +53,12 @@ $env:PYTHONPATH = (Resolve-Path ../starforge-drift-main/sdk-python).Path
 uv run --python 3.11 --with "protobuf>=7.35.1" python author/frostlight.py
 starforge validate docs/project.json
 starforge validate docs/project.pb
-wasm-pack build game --target web --out-dir ../target/web --no-opt
-Copy-Item target/web/frostlight.js,target/web/frostlight_bg.wasm docs/
+$env:CARGO_PROFILE_RELEASE_LTO = "off"
+$env:CARGO_PROFILE_RELEASE_OPT_LEVEL = "2"
+$env:CARGO_PROFILE_RELEASE_STRIP = "symbols"
+$env:RUSTFLAGS = "--remap-path-prefix=$HOME=/builder"
+wasm-pack build ../starforge-drift-main/runtime-rust/game --target web --out-dir "$PWD/target/web" --no-opt --no-default-features --features wasm
+Copy-Item target/web/starforge_game.js,target/web/starforge_game_bg.wasm docs/
 uv run python -m http.server 8000 --directory docs
 ```
 

@@ -207,6 +207,15 @@
                 }
               ],
               "repeat": true
+            },
+            "landscape": {
+              "water_rgb": 547964,
+              "glint_r": 0.26,
+              "glint_g": 0.81,
+              "glint_b": 0.96
+            },
+            "relief_map": {
+              "asset_id": "relief"
             }
           }
         },
@@ -388,7 +397,8 @@
                 0.20000000298023224,
                 0.20999999344348907
               ]
-            }
+            },
+            "diagnostics": {}
           }
         },
         {
@@ -954,6 +964,73 @@
               "radius": 3.799999952316284,
               "intensity": 1.649999976158142,
               "falloff": 2.0
+            },
+            "light_shadows": {
+              "elevation": 1.28,
+              "half_width": 0.23,
+              "casters": [
+                {
+                  "x": -0.13157895,
+                  "y": 1.4720745,
+                  "radius": 0.2631579,
+                  "height": 0.64
+                },
+                {
+                  "x": -4.007177,
+                  "y": -0.10771277,
+                  "radius": 0.22727273,
+                  "height": 0.53
+                },
+                {
+                  "x": 0.8133971,
+                  "y": -0.8736702,
+                  "radius": 0.33492824,
+                  "height": 0.75
+                },
+                {
+                  "x": 2.2248805,
+                  "y": -0.07180851,
+                  "radius": 0.35885167,
+                  "height": 0.96
+                },
+                {
+                  "x": -0.9449761,
+                  "y": 2.0465426,
+                  "radius": 0.14354067,
+                  "height": 1.3
+                },
+                {
+                  "x": 2.9665072,
+                  "y": 0.11968085,
+                  "radius": 0.119617224,
+                  "height": 1.3
+                },
+                {
+                  "x": 3.6363637,
+                  "y": 1.6635638,
+                  "radius": 0.119617224,
+                  "height": 1.5
+                },
+                {
+                  "x": -5.610048,
+                  "y": -2.0704787,
+                  "radius": 0.14354067,
+                  "height": 1.5
+                }
+              ]
+            },
+            "light_bounce": {
+              "strength": 0.85,
+              "reach": 1.25
+            },
+            "orbit": {
+              "target": "keeper",
+              "radius_x": 0.78,
+              "radius_y": 0.52,
+              "speed": 1.65,
+              "offset_y": 0.52,
+              "phase": 0.0,
+              "offset_x": 0.0
             }
           }
         },
@@ -1000,6 +1077,16 @@
               "radius": 1.0,
               "intensity": 1.0499999523162842,
               "falloff": 2.0
+            },
+            "orbit": {
+              "target": "keeper",
+              "radius_x": 0.66,
+              "radius_y": 0.4,
+              "speed": 2.0,
+              "pickup_radius": 0.9,
+              "phase": 0.0,
+              "offset_x": 0.0,
+              "offset_y": 0.0
             }
           }
         },
@@ -1046,6 +1133,16 @@
               "radius": 1.0,
               "intensity": 1.0499999523162842,
               "falloff": 2.0
+            },
+            "orbit": {
+              "target": "keeper",
+              "radius_x": 0.66,
+              "radius_y": 0.4,
+              "speed": 2.0,
+              "phase": 2.0943952,
+              "pickup_radius": 0.9,
+              "offset_x": 0.0,
+              "offset_y": 0.0
             }
           }
         },
@@ -1092,6 +1189,16 @@
               "radius": 1.0,
               "intensity": 1.0499999523162842,
               "falloff": 2.0
+            },
+            "orbit": {
+              "target": "keeper",
+              "radius_x": 0.66,
+              "radius_y": 0.4,
+              "speed": 2.0,
+              "phase": 4.1887903,
+              "pickup_radius": 0.9,
+              "offset_x": 0.0,
+              "offset_y": 0.0
             }
           }
         }

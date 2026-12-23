@@ -81,3 +81,14 @@ Both generated formats passed the CLI. See BUILD.md and verify.py for checks.
 The browser uses WebGPU for the full feature set. Chromium can log that
 Windows ignores powerPreference. The browser platform owner can remove this
 note once Chromium honors the adapter hint. No engine source is distributed.
+
+## Stock runtime migration
+
+Frostlight now uses the authored host. The Python scene owns the landscape,
+relief asset, shadow cylinders, bounce settings, follower and pickup choices
+and diagnostic probe. The prior plugin and its bundle were removed from
+the current tree. Both encodings validated. Edge verified pickup counts,
+footprints and a weather loop. See BUILD.md. Restore afafeb2 as a unit to
+roll back the scene and host together. Git transport is needed to publish
+the compiled binary alongside the scene because the connector lacks a
+binary upload operation.

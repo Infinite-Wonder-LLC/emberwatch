@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-starforge-game="authored">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frostlight · Starforge Drift</title>
@@ -34,9 +34,9 @@ pre{overflow:auto;background:#101e32;color:#ffdfae;padding:14px;max-height:40vh}
 <p id="status" role="status">Loading Starforge Drift…</p>
 <section aria-label="Live engine readings"><b id="clock">—</b><span>Snow <output id="snow">—</output></span><span>Wetness <output id="wet">—</output></span><span>Leaves <output id="leaves">—</output></span><span>Footprints <output id="tracks">—</output></span></section>
 <p>Walk with <b>WASD</b> or the <b>arrow keys</b>. Collect three sparks along the stone path. Watch snow fill your tracks, thaw into water and give way to flowers and autumn leaves.</p>
-<footer><span id="backend">Starforge Drift · Rust / WebAssembly</span><nav><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/author/frostlight.py">Python scene</a><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/game/src/lib.rs">Rust gameplay</a></nav></footer>
-<details><summary>See the Python CDK forecast behind this scene</summary>
-<p>Python defines each phase in seconds. Starforge simulates the weather, footprints and sunlight in Rust. The readings above come from the engine at the keeper’s position.</p>
+<footer><span id="backend">Starforge Drift · Rust / WebAssembly</span><nav><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/author/frostlight.py">Python scene</a><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/BUILD.md">Engine build</a></nav></footer>
+<details><summary>See the Python behind the wisp, sparks and weather</summary>
+<p>Python sets the orbit, pickup distance, shadows, bounce and weather schedule. Starforge simulates the weather, footprints and sunlight in Rust. The readings above come from the engine at the keeper’s position.</p>
 <pre id="source">Loading forecast…</pre><a href="project.json">Synthesized JSON</a> · <a href="project.pb" download>Download protobuf</a>
 </details></main>
 <script type="module">
@@ -44,12 +44,13 @@ const el = id => document.getElementById(id)
 const percent = n => Math.round(n*100)+'%'
 fetch('forecast.txt').then(r=>{if(!r.ok) throw Error();return r.text()}).then(s=>el('source').textContent=s).catch(()=>el('source').textContent='Forecast unavailable. Follow the Python scene link above.')
 let live = false
-window.showReadings = (hour,snow,wet,leaves,tracks,count,rain,flakes) => {
+window.addEventListener('starforge-diagnostics', event => {
+  const {hour,snow,wetness:wet,leaves,tracks,collected:count,rain,snowfall:flakes}=JSON.parse(event.detail)
   if (!live) {
     live = true
     const canvas=el('starforge-canvas')
     const backend=canvas.getContext('webgpu')?'WebGPU':canvas.getContext('webgl2')?'WebGL2':'Canvas 2D'
-    el('backend').textContent='Starforge Drift · '+backend+' · 558cddc9'
+    el('backend').textContent='Starforge Drift · '+backend+' · Stock runtime · 36701172'
     el('status').textContent=backend==='Canvas 2D'?'Reduced graphics. Use a WebGPU browser for snow, reflections and relief.':''
   }
   el('clock').textContent=[Math.floor(hour),Math.floor(hour*60)%60].map(n=>String(n).padStart(2,'0')).join(':')+' · '+(flakes>0?'Snowfall':rain>0?'Rain':snow>0&&wet>0?'Thaw':'Clear')
@@ -58,10 +59,10 @@ window.showReadings = (hour,snow,wet,leaves,tracks,count,rain,flakes) => {
   el('leaves').textContent=percent(leaves)
   el('tracks').textContent=tracks
   el('quest').textContent=count===3?'✦ All sparks rescued!':'✦ Sparks '+count+' / 3'
-}
+})
 function failed(){el('status').textContent='Starforge could not start. Try a desktop browser with WebGPU enabled.'}
 window.addEventListener('unhandledrejection',failed)
-try {const {default:init}=await import('./frostlight.js');await init()} catch(e){failed();console.error(e)}
+try {const {default:init}=await import('./starforge_game.js');await init()} catch(e){failed();console.error(e)}
 setTimeout(()=>{if(!live)failed()},25000)
 </script>
 </html>
