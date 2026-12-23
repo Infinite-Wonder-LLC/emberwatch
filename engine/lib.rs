@@ -1,6 +1,6 @@
 const W: i32 = 480;
 const H: i32 = 270;
-const SEA: i32 = 158;
+
 type Color = u32;
 fn mix(a: Color, b: Color, t: f32) -> Color {
     let k = (t.clamp(0., 1.) * 256.) as u32;
@@ -17,43 +17,154 @@ fn hash(x: i32, y: i32) -> i32 {
 fn wave(x: f32) -> f32 {
     x.sin()
 }
+
+const FENCES: [(i32, i32); 4] = [(41, 116), (126, 116), (351, 114), (216, 239)];
+const HOMES: [(i32, i32); 3] = [(103, 86), (398, 86), (211, 224)];
+const LAMPS: [(i32, i32); 3] = [(103, 112), (398, 112), (176, 202)];
+const N: usize = (W * H) as usize;
+fn river(y: i32) -> i32 {
+    310 + (wave(y as f32 * 0.037) * 13.) as i32
+}
+fn bridge(y: i32) -> bool {
+    (130..=154).contains(&y)
+}
+fn dist(x: i32, y: i32) -> i32 {
+    x * x + y * y
+}
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Season {
+    Winter,
+    Spring,
+    Summer,
+    Autumn,
+}
+impl Season {
+    fn color(self, palette: [u32; 4]) -> u32 {
+        palette[self as usize]
+    }
+}
 struct Scene {
     pixels: Vec<Color>,
+    height: Vec<u8>,
+    trees: Vec<(i32, i32, i32)>,
     x: f32,
+    y: f32,
     lit: u32,
     face: i32,
-}
-const LAMPS: [i32; 3] = [64, 246, 415];
-const POSTS: [i32; 6] = [21, 103, 184, 294, 368, 460];
-// Trace a segment above the boardwalk. Each bollard is a vertical slab.
-fn visible(x: f32, z: f32, lx: f32, lz: f32) -> bool {
-    for p in POSTS {
-        let t = (p as f32 - x) / (lx - x);
-        if t > 0. && t < 1. && z + t * (lz - z) < 14. {
-            return false;
-        }
-    }
-    true
+    tracks: std::collections::VecDeque<(i32, i32)>,
 }
 impl Scene {
     fn new() -> Self {
+        let mut trees = vec![
+            (49, 95, 46),
+            (155, 75, 46),
+            (201, 104, 58),
+            (253, 76, 52),
+            (268, 123, 39),
+            (360, 68, 45),
+            (450, 111, 55),
+            (83, 205, 54),
+            (126, 235, 49),
+            (268, 224, 45),
+            (351, 210, 51),
+            (416, 224, 57),
+            (57, 159, 36),
+            (225, 47, 38),
+        ];
+        for i in 0..24 {
+            let x = i * 21;
+            trees.push((x, 18 + hash(i, 3) % 24, 38 + hash(i, 4) % 19));
+            trees.push((x, 278 + hash(i, 6) % 16, 36 + hash(i, 8) % 18));
+        }
+        for i in 0..9 {
+            for x in [8, 472] {
+                trees.push((x, i * 30 + 31, 41 + hash(i, x) % 19))
+            }
+        }
+        trees.sort_by_key(|p| p.1);
+        let mut height = vec![0; N];
+        for &(x, y, h) in &trees {
+            for j in -10..=10 {
+                for i in -11..=11 {
+                    if (0..W).contains(&(x + i)) && (0..H).contains(&(y + j)) {
+                        let d = dist(i, j);
+                        if d < 115 {
+                            height[((y + j) * W + x + i) as usize] = (h * (120 - d) / 120) as u8
+                        }
+                    }
+                }
+            }
+        }
+        for (x, y) in HOMES {
+            for j in y - 34..=y {
+                for i in x - 29..=x + 29 {
+                    height[(j * W + i) as usize] = 32
+                }
+            }
+        }
         Self {
-            pixels: vec![0; (W * H) as usize],
-            x: 153.,
+            pixels: vec![0; N],
+            height,
+            trees,
+            x: 216.,
+            y: 143.,
             lit: 0,
             face: 1,
+            tracks: Default::default(),
         }
     }
-    fn step(&mut self, dt: f32, dir: f32) {
-        if dir != 0. {
-            self.face = if dir > 0. { 1 } else { -1 }
+    fn open(&self, x: i32, y: i32) -> bool {
+        (22..459).contains(&x)
+            && (37..253).contains(&y)
+            && (bridge(y) || (river(y) - x).abs() > 22)
+            && self.height[(y * W + x) as usize] < 19
+            && dist(x - 380, y - 196) > 121
+            && !FENCES
+                .iter()
+                .any(|&(a, b)| (a - 2..=a + 36).contains(&x) && (b - y).abs() < 5)
+    }
+    fn step(&mut self, dt: f32, dx: f32, dy: f32) {
+        let speed = dt.clamp(0., 0.08) * 75. / (dx * dx + dy * dy).sqrt().max(1.);
+        if dx != 0. {
+            self.face = if dx > 0. { 1 } else { -1 }
         }
-        self.x = (self.x + dir * dt.clamp(0., 0.1) * 71.).clamp(10., 469.);
-        for (i, p) in LAMPS.iter().enumerate() {
-            if (self.x - *p as f32).abs() < 10. {
+        let (x, y) = (self.x + dx * speed, self.y + dy * speed);
+        if self.open(x as i32, self.y as i32) {
+            self.x = x
+        }
+        if self.open(self.x as i32, y as i32) {
+            self.y = y
+        }
+        let (x, y) = (self.x as i32, self.y as i32);
+        if self
+            .tracks
+            .back()
+            .is_none_or(|&(i, j)| dist(x - i, y - j) > 36)
+        {
+            self.tracks.push_back((x, y));
+            if self.tracks.len() > 26 {
+                self.tracks.pop_front();
+            }
+        }
+        for (i, (a, b)) in LAMPS.into_iter().enumerate() {
+            if dist(x - a, y - b) < 225 {
                 self.lit |= 1 << i
             }
         }
+    }
+    // Intersect a rising ray with the village height field every three pixels.
+    fn clear(&self, x: i32, y: i32, dx: f32, dy: f32, rise: f32, count: i32) -> bool {
+        for k in 1..=count {
+            let i = x + (dx * k as f32) as i32;
+            let j = y + (dy * k as f32) as i32;
+            if !(0..W).contains(&i) || !(0..H).contains(&j) {
+                break;
+            }
+            if self.height[(j * W + i) as usize] as f32 > rise * k as f32 {
+                return false;
+            }
+        }
+        true
     }
     fn put(&mut self, x: i32, y: i32, c: Color) {
         if (0..W).contains(&x) && (0..H).contains(&y) {
@@ -78,328 +189,409 @@ impl Scene {
             }
         }
     }
-    fn pine(&mut self, x: i32, y: i32, h: i32, c: Color, rim: Color) {
-        self.rect(x - h / 50, y - h, 1 + h / 25, h, c);
-        for j in 1..h * 9 / 10 {
-            let w = (j * 9 / 50 - (j % (h / 7 + 1)) / 3 + hash(x, j) % 3).max(0);
-            self.rect(x - w, y - h + j, 2 * w + 1, 1, c);
-            if j % 3 != 0 {
-                self.rect(
-                    if x < 210 { x + w } else { x - w },
-                    y - h + j,
-                    1 + w / 4,
-                    1,
-                    rim,
-                )
-            }
+
+    fn oval(&mut self, x: i32, y: i32, w: i32, h: i32, c: Color) {
+        for j in -h..=h {
+            let r = (w as f32 * (1. - (j * j) as f32 / (h * h + 1) as f32).sqrt()) as i32;
+            self.rect(x - r, y + j, 2 * r + 1, 1, c)
         }
     }
-    fn draw(&mut self, t: f32, hour: f32, weather: u32, rays: bool, moving: bool) {
-        let phase = (hour - 6.) * std::f32::consts::PI / 12.;
-        let sun = phase.sin();
-        let day = (sun * 2.7 + 0.32).clamp(0., 1.);
-        let dusk = (1. - sun.abs() * 2.3).max(0.);
-        let storm = weather == 2;
-        let snow = weather == 3;
-        let wet = weather == 1 || storm;
-        let cloud = match weather {
-            1 => 0.55,
-            2 => 0.84,
-            3 => 0.45,
-            4 => 0.32,
-            _ => 0.,
-        };
-        let sx = (209. - phase.cos() * 80. * if sun < 0. { -1. } else { 1. }) as i32;
-        let horizon = (sun.abs() * 16.).min(1.);
-        let sy = 89 - (sun.abs() * 64.) as i32 + ((1. - horizon) * 49.) as i32;
-        let tone = |n, d| mix(mix(n, d, day), 0x35435e, cloud * 0.55);
-        let top = tone(0x0b1033, 0x388cbd);
-        let low = mix(tone(0x47518e, 0xffefbc), 0xff9360, dusk * (1. - cloud));
-        for y in 0..SEA {
-            let f = y as f32 / 125.;
-            let mid = mix(mix(top, low, 0.45), 0xb55984, dusk * 0.8);
-            self.rect(
-                0,
-                y,
-                W,
-                1,
-                if f < 0.52 {
-                    mix(top, mid, f / 0.52)
-                } else {
-                    mix(mid, low, (f - 0.52) * 2.1)
-                },
-            );
-        }
-        for i in 0..185 {
-            let x = hash(i, 1) % W;
-            let y = hash(i, 2) % 98;
-            let p = &mut self.pixels[(y * W + x) as usize];
-            *p = mix(
-                *p,
-                0xfffbee,
-                (1. - day) * (1. - cloud) * (0.6 + 0.35 * wave(t + i as f32)),
-            );
-        }
-        self.glow(
-            sx,
-            sy,
-            87,
-            if sun < 0. { 0xaadcff } else { 0xffcf62 },
-            0.75 * horizon,
+    fn tree(&mut self, x: i32, y: i32, h: i32, s: Season) {
+        self.oval(
+            x,
+            y,
+            13,
+            4,
+            s.color([0x869bbe, 0x418949, 0x336343, 0x995737]),
         );
-        for j in -14..=14 {
-            let w = ((202 - j * j) as f32).sqrt() as i32;
-            self.rect(
-                sx - w,
-                sy + j,
-                2 * w + 1,
-                1,
-                if sun < 0. { 0xc9edff } else { 0xfff7bd },
-            );
-        }
-        for i in 0..52 {
-            let x = (hash(i, 6) + (t * (2. + (i % 4) as f32 + cloud * 9.)) as i32) % 640 - 100;
-            let y = hash(i, 7) % 101;
-            for j in 0..7 {
-                let l = x + hash(i, j) % 46;
-                let w = hash(j, i) % 46 + 10;
-                let c = mix(top, low, y as f32 / 130.);
-                self.rect(l, y - j, w, 1 + j / 3, mix(c, 0x423a64, cloud + 0.13));
-                if j == 0 {
-                    self.rect(l, y + 1, w, 1, mix(c, low, 0.7))
+        self.rect(x - 4, y - 19, 8, 19, 0x362441);
+        self.rect(x - 2, y - 17, 3, 16, 0x92574a);
+        let base = s.color([0x21446a, 0x216252, 0x114940, 0x793640]);
+        let leaf = s.color([0x81accb, 0x75b854, 0x3d9551, 0xe16a33]);
+        let cap = s.color([0xf3fbff, 0xc6df6a, 0x92c84c, 0xffb844]);
+        if s != Season::Winter && x % 3 != 0 {
+            for (a, b, r) in [(0, 0, 17), (-11, -6, 11), (10, -5, 11), (0, -14, 14)] {
+                let yy = y - h / 2 + b;
+                self.oval(x + a, yy, r, r - 1, base);
+                self.oval(x + a - 1, yy - 3, r - 1, r - 3, leaf);
+                for i in 0..18 {
+                    let u = hash(i, x + a) % (r * 2) - r;
+                    let v = hash(y + b, i) % r - r;
+                    if dist(u, v) < r * r {
+                        self.oval(
+                            x + a + u,
+                            yy + v,
+                            3,
+                            2,
+                            if s == Season::Spring && i % 3 == 0 {
+                                0xffb7cf
+                            } else {
+                                cap
+                            },
+                        )
+                    }
                 }
             }
-        }
-        for layer in 0..3 {
-            let c = match layer {
-                0 => mix(tone(0x343764, 0x797ca3), low, 0.24),
-                1 => tone(0x22284f, 0x476986),
-                _ => tone(0x141e3e, 0x25516a),
-            };
-            for x in 0..W {
-                let q = x as f32 + layer as f32 * 147.;
-                let y = 108
-                    + 18 * layer
-                    + (wave(q * 0.032) * 17.
-                        + wave(q * 0.082) * 6.
-                        + wave(q * 0.22) * 2.
-                        + wave(q * 0.013) * 13.) as i32
-                    + hash(x, layer) % 3;
-                self.rect(x, y, 1, SEA - y, c);
-                if layer == 0 && y < 96 {
-                    let depth = (96 - y) / 3 + hash(x, 8) % 5;
-                    self.rect(x, y, 1, depth, mix(c, low, 0.65));
-                }
-                if layer > 0 && x % 3 == 0 {
-                    self.pine(x, y + 3, 6 + hash(x, 4) % 12, c, c)
-                }
-            }
-        }
-        let dark = tone(0x10132c, 0x173d46);
-        let edge = mix(dark, low, 0.21);
-        for x in 0..W {
-            let d = (x - 365).abs();
-            let y = if x < 112 { 117 + x / 3 } else { 132 + d / 4 } + hash(x, 3) % 4;
-            self.rect(x, y, 1, SEA - y, dark);
-            if x % 5 == 0 && y < 155 && (x - 355).abs() > 22 {
-                self.pine(x, y + 4, 12 + hash(x, 9) % 36, dark, edge)
-            }
-        }
-        // Lighthouse and keeper's cottage
-        let ivory = tone(0x525178, 0xffdeaa);
-        for j in 0..54 {
-            let w = 6 + j / 10;
-            let c = if (j / 11) % 2 == 0 {
-                ivory
-            } else {
-                tone(0x812f4d, 0xd54732)
-            };
-            self.rect(355 - w, 83 + j, w * 2, 1, dark);
-            self.rect(356 - w, 83 + j, w + 2, 1, c);
-            self.rect(358, 83 + j, w - 4, 1, mix(c, dark, 0.54));
-        }
-        self.rect(343, 81, 24, 4, dark);
-        self.rect(348, 70, 14, 11, dark);
-        self.rect(350, 72, 10, 8, 0xffbd54);
-        self.rect(354, 57, 2, 12, dark);
-        for j in 0..8 {
-            self.rect(355 - j, 63 + j, j * 2 + 2, 1, dark)
-        }
-        for j in 0..3 {
-            self.rect(352, 91 + j * 17, 3, 5, dark)
-        }
-        self.rect(368, 122, 30, 15, ivory);
-        for j in 0..12 {
-            self.rect(373 - j, 111 + j, 21 + j * 2, 1, mix(dark, 0xc04734, 0.65))
-        }
-        for x in [371, 381, 391] {
-            self.rect(x, 126, 4, 6, 0xffc35c);
-            self.glow(x, 128, 11, 0xff9539, 0.7)
-        }
-        let beam = wave(t * 0.74);
-        for i in 0..125 {
-            let x = 355 + (beam * i as f32) as i32;
-            for j in -i / 13..=i / 13 {
-                let p = &mut self.pixels[((76 + j + i / 14) * W + x) as usize];
-                *p = mix(
-                    *p,
-                    0xffe898,
-                    (1. - day * 0.87) * (1. - i as f32 / 125.) * 0.24,
-                );
-            }
-        }
-        self.glow(355, 76, 23, 0xffc348, 0.95);
-        self.rect(353, 74, 4, 4, 0xfffee5);
-        for y in SEA..H {
-            let d = y - SEA;
-            for x in 0..W {
-                let h = hash(x / 6, y + (t * 3.) as i32);
-                let offset =
-                    (wave(y as f32 * 1.8 + t * 2.) * (2. + d as f32 * 0.055)) as i32 + h % 5 - 2;
-                let src = (SEA - 1 - d + hash(y, (t * 3.) as i32) % 4).min(SEA - 1);
-                let c = self.pixels[(src * W + (x + offset).clamp(0, W - 1)) as usize];
-                let mut water = mix(c, tone(0x152457, 0x16768d), 0.38);
-                if h % 17 == 0 {
-                    water = mix(water, low, 0.2)
-                }
-                if ((x - sx + offset * 2).abs() < 4 + d / 5 && h % 3 != 0)
-                    || ((x - 355 + offset).abs() < 5 && h % 4 == 0)
-                {
-                    water = mix(
-                        water,
-                        if sun < 0. && x < 340 {
-                            0x9dcfff
+        } else {
+            for k in 0..4 {
+                let r = h / 3 - k * 3;
+                let yy = y - 8 - k * (h - 13) / 4;
+                for j in 0..=r + 4 {
+                    let w = (r - j * 3 / 4).max(0);
+                    for u in -w..=w {
+                        let v = yy - j - u.abs() / 4 + hash(u / 3, x) % 3;
+                        let shade = if j < 3 {
+                            base
+                        } else if j < 7 + hash(u / 4, y) % 4 || u > w / 2 {
+                            leaf
                         } else {
-                            0xffce64
-                        },
-                        0.62 * (1. - cloud) * if x < 340 { horizon } else { 1. },
-                    )
-                }
-                self.put(x, y, water)
-            }
-        }
-
-        if weather == 4 {
-            for y in 84..220 {
-                for x in 0..W {
-                    let p = &mut self.pixels[(y * W + x) as usize];
-                    *p = mix(
-                        *p,
-                        0xb6c6d6,
-                        (0.43 + 0.19 * wave(x as f32 * 0.023 + y as f32 * 0.12 + t))
-                            * (1. - (y - 152).abs() as f32 / 68.),
-                    )
-                }
-            }
-        }
-        for (x, h) in [
-            (4, 192),
-            (29, 145),
-            (52, 109),
-            (447, 98),
-            (469, 167),
-            (481, 190),
-        ] {
-            self.pine(x, 230, h, dark, edge)
-        }
-        let px = self.x as i32;
-        let lx = px + self.face * 11;
-        // Sample illuminated mist with the same occluders as the planks.
-        for (i, lamp) in [lx, 64, 246, 415].into_iter().enumerate() {
-            if i > 0 && self.lit & (1 << (i - 1)) == 0 {
-                continue;
-            }
-            let height = if i == 0 { 13. } else { 36. };
-            for x in (lamp - 82).max(0)..(lamp + 83).min(W) {
-                for z in 1..62 {
-                    let distance =
-                        ((lamp - x).pow(2) as f32 + (z as f32 - height).powi(2) * 2.).sqrt();
-                    if distance < 82. && (!rays || visible(x as f32, z as f32, lamp as f32, height))
-                    {
-                        let p = &mut self.pixels[((222 - z) * W + x) as usize];
-                        *p = mix(
-                            *p,
-                            0xff8637,
-                            (0.54 + cloud * 0.4) * (1. - distance / 82.).powi(2),
-                        );
+                            cap
+                        };
+                        self.rect(x + u, v, 1, 2, shade)
                     }
                 }
             }
         }
-        for x in 0..W {
-            let mut c = tone(0x392539, 0x925139);
-            let solar_x = x as f32 - phase.cos() * 250.;
-            if sun > 0. && (!rays || visible(x as f32, 0., solar_x, sun * 250.)) {
-                c = mix(c, 0xffce76, (1. - cloud) * 0.53 * horizon)
-            }
-            for (i, l) in [lx, 64, 246, 415].iter().enumerate() {
-                if i > 0 && self.lit & (1 << (i - 1)) == 0 {
-                    continue;
-                }
-                let d = (x - *l).abs();
-                if d < 76
-                    && (!rays || visible(x as f32, 0., *l as f32, if i == 0 { 20. } else { 36. }))
-                {
-                    c = mix(c, 0xffad43, 0.84 * (1. - d as f32 / 76.).powi(2))
-                }
-            }
-            for y in 222..238 {
-                let grain = if x % 17 == 0 || y == 228 {
-                    0.65
-                } else if y > 228 {
-                    0.42
+    }
+    fn home(&mut self, x: i32, y: i32, s: Season, t: f32, id: usize) {
+        let ink = 0x39283e;
+        self.rect(x - 31, y - 32, 62, 34, ink);
+        for j in 0..6 {
+            self.rect(
+                x - 29,
+                y - 30 + j * 5,
+                58,
+                4,
+                if j % 2 == 0 { 0xb65c44 } else { 0xd18051 },
+            )
+        }
+        for a in [-27, 25, -8, 6] {
+            self.rect(x + a, y - 27, 3, 28, 0x603646)
+        }
+        self.rect(x - 6, y - 17, 12, 18, ink);
+        self.rect(x - 4, y - 15, 8, 15, 0x764035);
+        self.rect(x + 2, y - 8, 2, 2, 0xffda69);
+        self.rect(x - 10, y + 1, 20, 3, 0x836079);
+        for a in [-18, 18] {
+            self.rect(x + a - 7, y - 21, 14, 15, ink);
+            self.rect(x + a - 5, y - 19, 10, 11, 0xffb337);
+            self.rect(x + a - 4, y - 18, 8, 7, 0xffed90);
+            self.rect(x + a - 1, y - 19, 2, 11, ink);
+            self.rect(x + a - 5, y - 15, 10, 2, ink);
+            self.rect(
+                x + a - 8,
+                y - 7,
+                16,
+                2,
+                if s == Season::Winter {
+                    0xe6faff
                 } else {
-                    0.
-                };
-                self.put(
-                    x,
-                    y,
-                    mix(c, 0x140f28, grain + (hash(x, y / 2) % 16) as f32 * 0.01),
-                )
-            }
-            self.put(
-                x,
-                222,
-                if snow {
-                    0xd6eaff
-                } else {
-                    mix(c, low, if wet { 0.55 } else { 0.26 })
+                    0x764035
                 },
             );
-            self.rect(x, 238, 1, 3, dark);
-            if x % 72 < 12 {
-                self.rect(x, 241, 1, 29, dark)
+        }
+        let tile = [0xb13f43, 0x397885, 0x8f4770][id];
+        for j in 0..30 {
+            let w = 36 - j / 3;
+            self.rect(x - w, y - 25 - j, 2 * w, 1, ink);
+            if j > 2 {
+                for i in -w + 2..w - 2 {
+                    let mut c = if (j % 5 == 0) || ((i + j / 5 * 3) % 8 == 0) {
+                        mix(tile, ink, 0.36)
+                    } else {
+                        tile
+                    };
+                    if s == Season::Winter && j > 4 + hash(i / 5, x) % 6 {
+                        c = if j < 12 || i > w - 8 {
+                            0x9cbfdf
+                        } else {
+                            0xf7feff
+                        }
+                    }
+                    self.put(x + i, y - 25 - j, c)
+                }
             }
         }
-        for x in POSTS {
-            self.rect(x - 4, 208, 9, 19, dark);
-            self.rect(x - 4, 208, 9, 3, edge);
-            self.rect(x - 4, 212, 2, 14, mix(edge, 0xffaf56, 0.28))
-        }
-        for (i, x) in LAMPS.into_iter().enumerate() {
-            self.rect(x - 2, 191, 5, 32, dark);
-            self.rect(x - 6, 178, 13, 17, dark);
-            self.rect(x - 8, 177, 17, 3, dark);
-            self.rect(x - 2, 173, 5, 5, dark);
-            let on = self.lit & (1 << i) != 0;
-            self.rect(x - 4, 181, 9, 10, if on { 0xfff4a2 } else { 0x739cab });
-            self.rect(x, 181, 1, 10, dark);
-            if on {
-                self.glow(x, 186, 49, 0xff8f20, 0.8);
-                self.rect(x - 2, 183, 5, 6, 0xfffee2)
+        self.rect(
+            x - 28,
+            y - 56,
+            56,
+            4,
+            if s == Season::Winter {
+                0xffffff
             } else {
-                let y = 165 + (wave(t * 3. + i as f32) * 2.) as i32;
-                self.rect(x - 2, y, 5, 1, 0x95ffff);
-                self.rect(x, y - 2, 1, 5, 0xffffff);
-                self.glow(x, y, 11, 0x5fffff, 0.65)
+                0x753549
+            },
+        );
+        self.rect(x + 14, y - 64, 9, 20, 0x794253);
+        self.rect(x + 12, y - 66, 13, 4, ink);
+        for i in 0..7 {
+            let f = (t * 9. + (i * 5) as f32) % 35.;
+            self.oval(
+                x + 18 + (f * 0.31 + wave(f * 0.3) * 2.) as i32,
+                y - 69 - f as i32,
+                2 + i % 3,
+                2,
+                0xcad6eb,
+            )
+        }
+    }
+
+    fn ground(&mut self, t: f32, s: Season) {
+        let grass = s.color([0xd8ecfa, 0x8bc957, 0x6fb049, 0xcda24d]);
+        let shade = s.color([0xa4c6e5, 0x56a057, 0x43894c, 0xb57542]);
+        let road = s.color([0xafaaca, 0xecc38b, 0xe9b679, 0xe9b96b]);
+        for y in 0..H {
+            let center = river(y);
+            for x in 0..W {
+                let h = hash(x, y);
+                let d = (x - center).abs();
+                let mut c = if hash(x / 8, y / 6) % 7 == 0 {
+                    mix(grass, shade, 0.28)
+                } else {
+                    grass
+                };
+                let path = (y - 142 - (wave(x as f32 * 0.04) * 4.) as i32).abs() < 10 + h % 3
+                    || (y < 143 && y > 79 && ((x - 103).abs() < 10 || (x - 398).abs() < 10))
+                    || (143..207).contains(&y) && (x - 176).abs() < 9;
+                if path {
+                    c = if h % 12 == 0 {
+                        mix(road, grass, 0.42)
+                    } else {
+                        road
+                    }
+                } else if h % 47 == 0 {
+                    c = shade
+                }
+                if d < 24 + h % 2 {
+                    c = if d > 19 {
+                        0x606083
+                    } else if s == Season::Winter {
+                        if (x + y * 2) % 29 < 2 {
+                            0xbdeaff
+                        } else {
+                            0x73bbdf
+                        }
+                    } else if (hash(x / 7, y) + (t * 4.) as i32) % 17 == 0 {
+                        0x8ee5eb
+                    } else if d > 15 {
+                        0x2b7399
+                    } else {
+                        0x399fbb
+                    };
+                }
+                self.put(x, y, c)
             }
         }
+        for i in 0..720 {
+            let x = hash(i, 79) % W;
+            let y = hash(i, 34) % H;
+            if self.pixels[(y * W + x) as usize] != grass {
+                continue;
+            }
+            if i % 5 == 0 {
+                self.oval(x, y, 4, 2, shade);
+                self.oval(
+                    x - 1,
+                    y - 2,
+                    3,
+                    2,
+                    if s == Season::Winter {
+                        0xffffff
+                    } else {
+                        0x979083
+                    },
+                );
+            } else {
+                self.rect(x, y - 2, 1, 3, shade);
+                self.rect(x + 2, y - 1, 1, 2, shade);
+                if i % 3 == 0 {
+                    self.rect(
+                        x - 1,
+                        y - 3,
+                        3,
+                        2,
+                        s.color([0xffffff, 0xff89b4, 0xffef73, 0xf75a24]),
+                    )
+                }
+            }
+        }
+        for x in 270..347 {
+            self.rect(x, 127, 1, 32, 0x492d40);
+            if x % 6 != 0 {
+                self.rect(x, 129, 1, 27, if x % 6 == 1 { 0xf6b374 } else { 0xb86946 })
+            }
+        }
+        for y in [127, 155] {
+            self.rect(270, y, 77, 4, 0x794352);
+            self.rect(
+                270,
+                y,
+                77,
+                1,
+                if s == Season::Winter {
+                    0xffffff
+                } else {
+                    0xffc079
+                },
+            );
+            for x in (270..348).step_by(15) {
+                self.rect(x, y - 5, 5, 10, 0x532f40);
+                self.rect(x, y - 6, 5, 3, 0xf7ddba)
+            }
+        }
+        if s == Season::Winter {
+            for i in 0..self.tracks.len() {
+                let (x, y) = self.tracks[i];
+                if (x - river(y)).abs() > 25 {
+                    self.rect(x - 2 + 4 * (i as i32 % 2), y, 3, 2, 0x879abd)
+                }
+            }
+        }
+    }
+    fn draw(&mut self, t: f32, hour: f32, weather: u32, rays: bool, moving: bool, s: Season) {
+        let storm = weather == 2;
+        let wet = storm || weather == 1;
+        let snow = weather == 3;
+        let phase = (hour - 6.) * std::f32::consts::PI / 12.;
+        let sun = phase.sin();
+        let day = (sun * 2.4 + 0.38).clamp(0., 1.);
+        let dusk = (1. - sun.abs() * 3.).max(0.);
+        let px = self.x as i32;
+        let py = self.y as i32;
+        let lx = px + self.face * 11;
+        self.ground(t, s);
+        if s == Season::Winter {
+            self.oval(380, 199, 14, 4, 0x96afd4);
+            for (y, r) in [(190, 10), (176, 8)] {
+                self.oval(380, y, r + 1, r + 1, 0x6681ad);
+                self.oval(380, y, r, r, 0xffffff);
+            }
+            self.rect(371, 181, 18, 3, 0xdd3533);
+            self.rect(385, 183, 3, 7, 0xc52a39);
+            self.rect(370, 168, 20, 3, 0x212540);
+            self.rect(374, 160, 12, 9, 0x282742);
+            self.rect(374, 165, 12, 2, 0xe54636);
+            for x in [377, 383] {
+                self.rect(x, 174, 2, 2, 0x302643)
+            }
+            self.rect(380, 177, 6, 2, 0xff8725);
+            for y in [188, 193] {
+                self.rect(379, y, 2, 2, 0x302643)
+            }
+        }
+        if s != Season::Winter {
+            self.oval(380, 196, 13, 7, 0x52577b);
+            self.oval(379, 193, 11, 6, 0x929799);
+            self.oval(376, 190, 6, 2, 0xc0c8bc)
+        }
+        for (x, y) in FENCES {
+            self.rect(x, y - 6, 34, 4, 0x854939);
+            for j in 0..5 {
+                self.rect(x + j * 8, y - 10, 4, 12, 0x5f3842);
+                self.rect(x + j * 8, y - 9, 3, 10, 0xbf784d);
+                self.rect(
+                    x + j * 8,
+                    y - 11,
+                    4,
+                    3,
+                    if s == Season::Winter {
+                        0xffffff
+                    } else {
+                        0xe9ab69
+                    },
+                );
+            }
+        }
+        let dx = -phase.cos() * 3.;
+        let rise = 1. + sun * 4.;
+        if rays && sun > 0. {
+            for y in 0..H {
+                for x in 0..W {
+                    if !self.clear(x, y, dx, -1.8, rise, (54. / rise) as i32) {
+                        let p = &mut self.pixels[(y * W + x) as usize];
+                        *p = mix(*p, 0x303068, day * 0.38)
+                    }
+                }
+            }
+        }
+        for i in 0..self.trees.len() {
+            let (x, y, h) = self.trees[i];
+            self.tree(x, y, h, s)
+        }
+        for (i, (x, y)) in HOMES.into_iter().enumerate() {
+            self.home(x, y, s, t, i)
+        }
+        for (x, y) in LAMPS {
+            self.oval(x, y, 8, 3, 0x605269);
+            self.rect(x - 3, y - 13, 6, 14, 0x5c3542);
+            self.rect(x - 6, y - 14, 12, 4, 0x302643)
+        }
+        let night = 0.62 * (1. - day)
+            + if storm {
+                0.21
+            } else if wet {
+                0.11
+            } else {
+                0.
+            };
+        for c in &mut self.pixels {
+            *c = mix(mix(*c, 0xff8d50, dusk * 0.22), 0x101746, night)
+        }
+        for (x, y) in HOMES {
+            for a in [-18, 18] {
+                self.rect(x + a - 5, y - 19, 10, 11, 0xffba3a);
+                self.rect(x + a - 4, y - 18, 8, 7, 0xfff0a0);
+                self.rect(x + a - 1, y - 19, 2, 11, 0x8d4133);
+                self.rect(x + a - 5, y - 15, 10, 2, 0x8d4133);
+                self.glow(x + a, y - 14, 32, 0xff9b26, 0.54 + night * 0.38)
+            }
+        }
+        for (i, (a, b)) in LAMPS.into_iter().chain([(lx, py)]).enumerate() {
+            let on = i == 3 || self.lit & (1 << i) != 0;
+            if on {
+                for y in (b - 58).max(0)..(b + 59).min(H) {
+                    for x in (a - 58).max(0)..(a + 59).min(W) {
+                        let d = (dist(x - a, y - b) as f32).sqrt();
+                        if d >= 58. {
+                            continue;
+                        }
+                        let n = (d / 3.).max(1.);
+                        if !rays
+                            || self.clear(
+                                x,
+                                y,
+                                (a - x) as f32 / n,
+                                (b - y) as f32 / n,
+                                17. / n,
+                                n as i32,
+                            )
+                        {
+                            let p = &mut self.pixels[(y * W + x) as usize];
+                            *p = mix(*p, 0xffaa28, (1. - d / 58.).powi(2) * 0.9)
+                        }
+                    }
+                }
+            }
+            if i < 3 {
+                let v = b - 20 + (wave(t * 3. + i as f32) * 2.) as i32;
+                let c = if on { 0xff9922 } else { 0x18eaff };
+                self.glow(a, v, 26, c, 0.94);
+                for j in -6i32..=6 {
+                    let w = 4 - j.abs() * 2 / 3;
+                    self.rect(a - w, v + j, w * 2 + 1, 1, c)
+                }
+                self.rect(a - 1, v - 3, 3, 7, 0xffffff);
+                self.rect(a - 3, v, 7, 1, 0xffffff);
+            }
+        }
+        self.oval(px, py, 10, 3, 0x483650);
         let stride = if moving {
             (wave(t * 16.) * 3.) as i32
         } else {
             0
         };
-        let y = 221 - stride.abs() / 2;
+        let y = py - stride.abs() / 2;
         let ink = 0x19162e;
         for dx in [-1, 1] {
             self.rect(px + dx * (4 + stride) - 2, y - 6, 5, 8, ink)
@@ -419,23 +611,37 @@ impl Scene {
         self.rect(lx - 3, y - 17, 7, 10, ink);
         self.glow(lx, y - 12, 38, 0xff9927, 0.77);
         self.rect(lx - 2, y - 15, 5, 6, 0xffffbb);
-        for side in [0, 1] {
-            for j in 0..112 {
-                let x = if side == 0 { j } else { 479 - j };
-                let y = 238 + j / 5 + hash(j, side) % 6;
-                self.rect(x, y, 1, 40, 0x0c1225);
-                self.rect(x, y - hash(j, 9) % 12, 1, 14, 0x0c1225);
-                if j % 7 == 0 {
-                    self.rect(x, y - 7, 2, 2, 0xfda553)
+
+        if weather == 4 {
+            for y in 0..H {
+                for x in 0..W {
+                    let p = &mut self.pixels[(y * W + x) as usize];
+                    *p = mix(
+                        *p,
+                        0xc8dafa,
+                        0.32 + 0.18 * wave(x as f32 * 0.024 + y as f32 * 0.087 + t),
+                    )
                 }
             }
         }
-        if storm && t % 7. < 0.21 {
-            let mut x = 120;
-            for y in 0..99 {
-                x += hash(y, 1) % 5 - 2;
-                self.rect(x, y, 2, 1, 0xedfaff)
+        if s == Season::Autumn || s == Season::Spring {
+            for i in 0..75 {
+                let x = (hash(i, 78) + (t * 14.) as i32 + (wave(t + i as f32) * 8.) as i32) % W;
+                let y = (hash(i, 34) + (t * 10.) as i32) % H;
+                self.rect(
+                    x,
+                    y,
+                    3,
+                    2,
+                    if s == Season::Autumn {
+                        0xff7332
+                    } else {
+                        0xffc5e7
+                    },
+                )
             }
+        }
+        if storm && t % 7. < 0.21 {
             for c in &mut self.pixels {
                 *c = mix(*c, 0xceeaff, 0.35 * (1. - t % 7. / 0.21))
             }
@@ -488,49 +694,92 @@ pub extern "C" fn frame(
     hour: f32,
     weather: u32,
     rays: bool,
-    dir: f32,
+    dx: f32,
+    dy: f32,
+    season: u32,
 ) -> *const Color {
     GAME.with_borrow_mut(|g| {
-        g.step(dt, dir);
-        g.draw(t, hour, weather, rays, dir != 0.);
+        g.step(dt, dx, dy);
+        g.draw(
+            t,
+            hour,
+            weather,
+            rays,
+            dx != 0. || dy != 0.,
+            match season {
+                1 => Season::Spring,
+                2 => Season::Summer,
+                3 => Season::Autumn,
+                _ => Season::Winter,
+            },
+        );
         g.pixels.as_ptr()
     })
 }
 #[no_mangle]
 pub extern "C" fn state() -> u32 {
-    GAME.with_borrow(|g| g.lit * 1024 + g.x as u32)
+    GAME.with_borrow(|g| g.lit << 18 | (g.y as u32) << 9 | g.x as u32)
 }
 #[no_mangle]
 pub extern "C" fn reset() {
     GAME.with_borrow_mut(|g| *g = Scene::new())
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
-    fn shadow_depends_on_angle() {
-        assert!(!visible(97., 0., 130., 20.));
-        assert!(visible(97., 0., 130., 120.));
-        assert!(visible(110., 0., 130., 20.))
+    fn village_route() {
+        let mut g = Scene::new();
+        for (x, y) in [
+            (103, 143),
+            (103, 112),
+            (103, 143),
+            (176, 143),
+            (176, 202),
+            (176, 143),
+            (398, 143),
+            (398, 112),
+        ] {
+            for _ in 0..120 {
+                let dx = x as f32 - g.x;
+                let dy = y as f32 - g.y;
+                if dx.abs() + dy.abs() < 2. {
+                    break;
+                }
+                g.step(0.04, dx, dy)
+            }
+            assert!(dist(g.x as i32 - x, g.y as i32 - y) < 9)
+        }
+        assert_eq!(g.lit, 7);
+        assert!(!g.open(river(95), 95));
+        assert!(g.open(river(143), 143));
+        assert!(!g.open(103, 75))
     }
     #[test]
-    fn walk_lights_every_beacon() {
-        let mut g = Scene::new();
-        for d in [-1., 1.] {
-            for _ in 0..100 {
-                g.step(0.1, d)
-            }
-        }
-        assert_eq!(g.lit, 7)
+    fn ray_height_controls_visibility() {
+        let g = Scene::new();
+        assert!(!g.clear(103, 102, 0., -3., 1., 10));
+        assert!(g.clear(103, 102, 0., -3., 8., 10))
     }
     #[test]
-    fn cycles_render() {
+    fn seasons_and_rays_change_the_render() {
         let mut g = Scene::new();
-        for w in 0..5 {
-            for h in [0., 6., 12., 18.] {
-                g.draw(0., h, w, true, false);
-                assert!(g.pixels.iter().all(|p| *p >> 24 == 255))
-            }
+        let mut samples = vec![];
+        for s in [
+            Season::Winter,
+            Season::Spring,
+            Season::Summer,
+            Season::Autumn,
+        ] {
+            g.draw(1., 14., 0, true, false, s);
+            samples.push(g.pixels[142 * 480 + 150]);
+            let traced = g.pixels.clone();
+            g.draw(1., 14., 0, false, false, s);
+            assert_ne!(traced, g.pixels);
         }
+        samples.sort();
+        samples.dedup();
+        assert_eq!(samples.len(), 4)
     }
 }

@@ -2,23 +2,24 @@
 
 **[Play in your browser ↗](https://infinite-wonder-llc.github.io/emberwatch/)** · No install · Keyboard, mouse or touch
 
-[![A keeper lights three beacons as sunset turns to rain, lightning and snow](preview.gif)](https://infinite-wonder-llc.github.io/emberwatch/)
+[![Walk through winter snow, spring blossoms, summer greenery and autumn leaves](preview.gif)](https://infinite-wonder-llc.github.io/emberwatch/)
 
-Carry your lantern to the three blue sparks to guide travelers across the lake. Walk with **A / D**, the **arrow keys**, or hold a spot on the pier. There is no time limit.
+Carry a lantern through a top-down village and light three blue beacons. Follow the path to the western cottage, head south at the fork, then cross the wooden bridge to the east. Walk with **WASD**, **arrow keys**, or hold a point on the map to steer.
 
-## Try these three shots
+## Four seasons on the same trail
 
-- **Golden hour** · Drag the clock to 17:30. Watch the shadows stretch along the planks. Scrubbing freezes the sky. Run the clock to see a full day in four minutes.
-- **Midnight fog** · Stand beside a short post and toggle **Ray shadows**. Watch the wedge of darkness move through the lantern glow as you cross the post.
-- **Storm over the lake** · Switch from rain to storm for wind and lightning, then snow for a white dusting on the pier. Storm mode includes brief flashes.
+- **Winter** opens at 16:00 with falling snow. Look for footprints, snowy roofs, a frozen river and the snowman east of the bridge.
+- **Spring** brings pink blossoms and drifting petals.
+- **Summer** fills the banks with green foliage and yellow wildflowers.
+- **Autumn** turns the canopy orange and scatters leaves over the path.
 
-## How the light works
+Change season without losing your lights. Each season starts with its own default weather. Choose clear skies, rain, storm, snow or fog to experiment. Storm mode includes brief flashes.
 
-This standalone Rust and WebAssembly study explores a lighting technique from Starforge Drift. It uses its own small software renderer and original procedural art. The native engine is separate.
+## Watch the shadows move
 
-Each lit sample on the pier and in the mist traces a 2D line toward a light. The renderer checks the ray height where it crosses each post. A post blocks the light when the ray passes below its top. The sun angle follows the clock. The lantern travels with the keeper and each beacon becomes a fixed light once lit.
+Drag the clock from morning to late afternoon. Watch the pines cast longer shadows across the trail, then toggle **Ray shadows** to compare. At night, walk past a tree with your lantern. The clock pauses when dragged and runs a full day in four minutes.
 
-The lake samples the reflected skyline with animated offsets. The lighthouse beam and halos are painted effects. The demo uses direct visibility rays, with no hardware ray tracing or indirect bounce pass.
+This standalone Rust and WebAssembly game explores lighting ideas from Starforge Drift with original procedural art inspired by Dreamworld. Its software renderer traces sunlight and local light toward the source through a height map of trees and cottages. It uses direct visibility rays. Window halos and weather are drawn separately. The native engine and its assets remain separate.
 
 ## Build locally
 
