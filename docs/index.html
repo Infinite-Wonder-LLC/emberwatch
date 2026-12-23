@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberwatch · Infinite Wonder</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0d1020;color:#f6eddd;font:15px system-ui;margin:0;display:grid;min-height:100svh;place-items:center}
+main{width:min(1120px,95vw,137vh);padding:18px 0}
+header,footer,section,label,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+header{margin-bottom:15px}
+h1{font: bold clamp(22px,3vw,35px) Georgia;letter-spacing:.05em;margin:0}
+h1 span,output,b{color:#ffbc6b}
+canvas{display:block;width:100%;image-rendering:pixelated;touch-action:none;outline:1px solid #42435a;cursor:crosshair}
+section{padding:15px 0;justify-content:space-between;border-bottom:1px solid #303244}
+nav{gap:4px}
+button{background:#1d2238;color:inherit;border:1px solid #343a54;padding:9px 12px;cursor:pointer;border-radius:6px;font:inherit}
+button:hover{border-color:#ffc175}
+button[aria-pressed=true]{background:#ffd095;color:#20172c;border-color:transparent}
+label{gap:9px}
+input{accent-color:#ffb96a;cursor:pointer;margin:0}
+footer{padding-top:12px;color:#b8bcd3;font-size:14px}
+a{color:inherit}
+output{font:16px monospace}
+@media(max-width:700px){main{width:96vw}button{padding:8px;font-size:13px}section{gap:10px}header{gap:6px}body{font-size:14px}}
+</style>
+<main>
+<header><h1><span>✦</span> Emberwatch</h1><div id="quest" role="status">Light the pier · 0 / 3</div></header>
+<canvas width="480" height="270" aria-label="Walk the lantern keeper to each blue spark using left and right arrows or by holding on the pier"></canvas>
+<section>
+<nav aria-label="Weather"><button>Clear</button><button>Rain</button><button>Storm</button><button>Snow</button><button>Fog</button></nav>
+<label><output>17:42</output><input aria-label="Time of day" type="range" min="0" max="1439" value="1062"></label>
+<button id="cycle">Pause clock</button>
+<label><input type="checkbox" id="rays" checked>Ray shadows</label>
+</section>
+<footer><span>Walk with <b>← →</b> or <b>A D</b>, or hold anywhere on the pier.</span><nav><button id="restart">Restart</button> &nbsp; <a href="https://github.com/Infinite-Wonder-LLC/emberwatch">View source ↗</a></nav></footer>
+</main>
+<script type="module" src="play.js"></script>
+</html>
