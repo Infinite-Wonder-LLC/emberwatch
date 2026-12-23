@@ -1,8 +1,29 @@
-# Emberwatch
+# Frostlight · Starforge Drift
 
-**[Play in your browser ↗](https://infinite-wonder-llc.github.io/emberwatch/)** · No install · Keyboard, mouse or touch
+**[Explore the native lighting passes ↗](https://infinite-wonder-llc.github.io/emberwatch/)**  ·  [Play the seasonal village](https://infinite-wonder-llc.github.io/emberwatch/village.html)
 
-[![Watch snow stick and melt, autumn leaves settle, and rain wash the trail](preview.gif)](https://infinite-wonder-llc.github.io/emberwatch/)
+[![A wisp lights the snowy apothecary trail and rippling pond](vale.gif)](https://infinite-wonder-llc.github.io/emberwatch/)
+
+Pause as the blue wisp reaches the rocks along the shore. Choose a pass and drag across the scene. Both sides show the same instant, down to the falling snowflakes.
+
+## How Frostlight works
+
+The native Starforge Drift Rust renderer captured 120 views of each lighting pass through wgpu. The browser plays synchronized footage at 15 frames per second. The playback rate describes the recording only. The engine source stays private.
+
+| Comparison | What to look for |
+| --- | --- |
+| Full lighting | Compare the radial light with all three effects combined. Watch the reflections under the dock. |
+| Shadows | Eight cylindrical proxies at boulders and posts block the wisp. Five visibility samples soften the edges. |
+| Sprite relief | A packed surface map supplies normals, gloss and height. Look for highlights moving across the cobbles. |
+| Color bounce | A single indirect pass gathers light from raised texels in 24 directions. Look for subtle fill near the bank. |
+
+The winter background was generated with OpenAI image generation. The illustration includes painted highlights and shadows. The moving light, visibility, relief, color bounce, drifting shade, pond ripples and snow sprites were rendered in Starforge Drift. All four passes share the same illustration and ambient cycle. The two video formats contain the same four synchronized views. Compression can soften small differences.
+
+## Emberwatch · Playable weather game
+
+**[Walk the village ↗](https://infinite-wonder-llc.github.io/emberwatch/village.html)** · Keyboard, mouse or touch
+
+[![Watch snow stick and melt, autumn leaves settle, and rain wash the trail](preview.gif)](https://infinite-wonder-llc.github.io/emberwatch/village.html)
 
 Carry a lantern through a top-down village and light three blue beacons. Follow the path to the western cottage, head south at the fork, then cross the wooden bridge to the east. Walk with **WASD**, **arrow keys**, or hold a point on the map to steer.
 
@@ -22,7 +43,7 @@ Drag the clock from morning to late afternoon. Watch the pines cast longer shado
 
 This standalone Rust and WebAssembly game explores lighting ideas from Starforge Drift with original procedural art inspired by Dreamworld. Its software renderer traces sunlight and local light toward the source through a height map of trees and cottages. It uses direct visibility rays. Window halos and weather are drawn separately. The native engine and its assets remain separate.
 
-## Build locally
+## Build the weather game locally
 
 Use stable Rust and a static HTTP server. The checked-in WebAssembly file lets GitHub Pages serve the game directly from docs.
 
@@ -35,4 +56,4 @@ cp target/wasm32-unknown-unknown/release/emberwatch.wasm docs/
 python -m http.server 8000 --directory docs
 ```
 
-Open [localhost](http://localhost:8000). The simulation and rendering live in [engine/lib.rs](engine/lib.rs). Browser input and presentation live in [docs/play.js](docs/play.js).
+Open [the village](http://localhost:8000/village.html). The root page plays the pre-rendered Frostlight comparison. The simulation and rendering live in [engine/lib.rs](engine/lib.rs). Browser input and presentation live in [docs/play.js](docs/play.js).

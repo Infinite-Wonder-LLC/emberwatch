@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.wasm binary
 *.gif binary
+*.mp4 binary
+*.webm binary
+*.png binary

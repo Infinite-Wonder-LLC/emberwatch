@@ -1,42 +1,51 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emberwatch · Infinite Wonder</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frostlight · Starforge Drift</title>
 <style>
 *{box-sizing:border-box}
-body{background:#0d1020;color:#f6eddd;font:15px system-ui;margin:0;display:grid;min-height:100svh;place-items:center}
-main{width:min(1120px,95vw,120vh);padding:18px 0}
-header,footer,section,label,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header,footer{justify-content:space-between}
-header{margin-bottom:15px}
-h1{font: bold clamp(22px,3vw,35px) Georgia;letter-spacing:.05em;margin:0}
-h1 span,output,b{color:#ffbc6b}
-canvas{display:block;width:100%;image-rendering:pixelated;touch-action:none;outline:1px solid #42435a;cursor:crosshair}
-section{padding:15px 0;justify-content:space-between;border-bottom:1px solid #303244}
-nav{gap:4px}section+section{padding:10px 0}
-button{background:#1d2238;color:inherit;border:1px solid #343a54;padding:9px 12px;cursor:pointer;border-radius:6px;font:inherit}
-button:hover{border-color:#ffc175}
-button[aria-pressed=true]{background:#ffd095;color:#20172c;border-color:transparent}
-label{gap:9px}
-input{accent-color:#ffb96a;cursor:pointer;margin:0}
-footer{padding-top:12px;color:#b8bcd3;font-size:14px}
-a{color:inherit}
-output{font:16px monospace}#cover{color:#bde6ff;font-variant-numeric:tabular-nums;font-size:14px}
-@media(max-width:700px){main{width:96vw}button{padding:8px;font-size:13px}section{gap:10px}header{gap:6px}body{font-size:14px}}
+body{margin:0;background:#080f1d;color:#faf4e4;font:15px/1.45 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}
+main{width:min(1190px,94vw,calc(166vh - 460px));min-width:min(94vw,720px);padding:20px 0}
+header,footer,section,nav,.line{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+header{margin-bottom:14px}
+h1{font: bold clamp(26px,4vw,42px)/1.1 Georgia,serif;margin:3px 0}
+small{color:#f4bb77;letter-spacing:.18em;font-weight:bold;font-size:11px}
+a{color:#ffd098;text-underline-offset:4px}
+header a{border:1px solid #766147;border-radius:6px;padding:9px 14px;text-decoration:none}
+button{background:#152137;color:#e6ecfb;border:1px solid #354460;border-radius:6px;cursor:pointer;padding:9px 14px;font:inherit}
+button[aria-pressed=true],button:hover,header a:hover{background:#ffce8d;color:#131522}
+figure{margin:0;position:relative;outline:1px solid #44546c;touch-action:none;cursor:ew-resize}
+canvas{width:100%;display:block;image-rendering:pixelated;background:center / cover url(winter.png)}
+#divider{position:absolute;top:0;bottom:0;width:2px;background:#fff3cd;box-shadow:0 0 5px #0009;pointer-events:none}
+#divider:before{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#fff3cd;color:#181728;width:35px;text-align:center;line-height:35px;font-size:21px}
+.tag{position:absolute;top:12px;background:#060b17d9;border:1px solid #ffffff40;padding:5px 11px;border-radius:5px;pointer-events:none;font-size:13px}
+#before{left:12px}#after{right:12px}
+section{margin:14px 0 8px}
+nav{gap:5px}
+.line{flex-wrap:nowrap}
+input{flex:1;min-width:50px;accent-color:#ffcb86;cursor:pointer}
+footer,p{font-size:14px;color:#b8c6dd}
+p{margin:8px 0 14px}footer{margin-top:12px;padding-top:10px;border-top:1px solid #263650}
+#pause{min-width:85px}
+output{font-variant-numeric:tabular-nums;color:#c0cfe3}
+@media(max-width:670px){button,header a{padding:7px 9px;font-size:13px}small{font-size:9px}.tag{font-size:10px;padding:3px 6px}nav{justify-content:flex-start}body{align-items:start}#pause{min-width:60px}}
 </style>
 <main>
-<header><h1><span>✦</span> Emberwatch</h1><div id="quest" role="status">Light the village · 0 / 3</div></header>
-<canvas width="480" height="270" aria-label="Walk the lantern keeper to each blue spark using arrow keys or by holding on the map"></canvas>
-<section>
-<nav aria-label="Season"><button>Winter</button><button>Spring</button><button>Summer</button><button>Autumn</button></nav>
-<nav aria-label="Weather"><button>Clear</button><button>Rain</button><button>Storm</button><button>Snow</button><button>Fog</button></nav>
-</section><section><label><output>16:00</output><input aria-label="Time of day" type="range" min="0" max="1439" value="960"></label>
-<span id="cover"></span><button id="show" aria-pressed="true">Auto seasons</button>
-<button id="cycle">Pause clock</button>
-<label><input type="checkbox" id="rays" checked>Ray shadows</label>
-</section>
-<footer><span>Walk with <b>↑ ← ↓ →</b> or <b>WASD</b>, or hold anywhere on the map.</span><nav><button id="restart">Restart</button> &nbsp; <a href="https://github.com/Infinite-Wonder-LLC/emberwatch">View source ↗</a></nav></footer>
+<header><div><small>STARFORGE DRIFT &nbsp; / &nbsp; 2D LIGHTING</small><h1>Frostlight</h1></div>
+<a href="village.html">Play the weather game →</a></header>
+<figure aria-label="Drag across the winter village to compare lighting">
+<canvas width="768" height="432" aria-label="A cyan wisp travels between the apothecary and a frozen forest shrine"></canvas>
+<div id="divider" hidden></div><span class="tag" id="before" hidden></span><span class="tag" id="after">Full lighting</span>
+</figure>
+<section><nav aria-label="Lighting comparison">
+<button>Full lighting</button><button>Shadows</button><button>Sprite relief</button><button>Color bounce</button></nav>
+<button id="compare" aria-pressed="false">Split view</button></section>
+<p id="hint"></p>
+<div class="line"><button id="pause">Loading…</button><input aria-label="Animation frame" type="range" min="0" max="119" value="0"><output>001 / 120</output></div>
+<footer><span>Native Starforge Drift captures · Rust / wgpu · 768 × 432</span>
+<a href="https://github.com/Infinite-Wonder-LLC/emberwatch#how-frostlight-works">How it works</a></footer>
+<video muted playsinline loop preload="auto" hidden></video>
 </main>
-<script type="module" src="play.js?v=3"></script>
+<script type="module" src="frost.js"></script>
 </html>

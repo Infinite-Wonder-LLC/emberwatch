@@ -38,3 +38,27 @@ passed. The local Edge route, manual presets, restart and mobile width passed.
 Each flake represents a patch of snow. The river freeze remains seasonal,
 and the snowman appears above a depth threshold. State lasts for the session.
 No changes to native engine schemas, authoring tools or runbooks.
+
+## Native HD lighting showcase
+
+Use the actual Starforge Drift Rust wgpu backend with original winter art.
+Capture matched control and lit frames in a local-only tool. Publish only
+rendered media, a browser comparison and documentation. Preserve the playable
+weather game, clearly identify its separate renderer and avoid distributing
+unreleased code or assets. Validate the shadow, relief and bounce passes by
+byte differences, inspect the final frames and test browser controls and Pages.
+Roll back to 12e4ac0. No schema or authoring API changes.
+
+## Native capture audit
+
+The local Starforge Drift wgpu build rendered 480 images from original
+generated art, with eight blockers, packed relief and one diffuse bounce.
+Frame 30 changed 38,982 pixels with shadows, 137,669 with relief and
+39,259 with bounce relative to each preceding pass before video encoding.
+The private capture tool and art are excluded from the public repository.
+The public comparison in docs/frost.js and docs/index.html uses one tiled
+video in either WebM or MP4 to keep all four images synchronized.
+Edge verified playback, four modes, seeking to frame 120, dragging the
+divider, mobile width and launching docs/village.html. The local server
+did not support byte range seeking, so playback uses a downloaded blob.
+The previous playable game remains separate. No native runtime changes.
