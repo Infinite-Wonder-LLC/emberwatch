@@ -17,6 +17,9 @@ with sync_playwright() as driver:
     )
     page.add_init_script("""window.addEventListener('starforge-diagnostics', event => {
         window.sample = JSON.parse(event.detail)
+        window.peakParticles = Math.max(window.peakParticles || 0, sample.particles)
+        if (sample.lightning > 0.2 && !window.flashing) window.strikes = (window.strikes || 0) + 1
+        window.flashing = sample.lightning > 0.2
     })""")
     page.goto(url)
     page.wait_for_function(
@@ -33,6 +36,9 @@ with sync_playwright() as driver:
         "shadows": "attach_light_bounce",
         "surface": "attach_sprite_relief",
         "sparks": "pickup_radius",
+        "garden": "plant",
+        "autumn": "particle_emitter",
+        "storm": "puddle",
     }.items():
         page.locator(f'[data-topic="{topic}"]').click()
         entry = functions[topic]
@@ -80,8 +86,14 @@ with sync_playwright() as driver:
     walk("ArrowRight", 1.12)
     wait_for("sample.collected === 3")
     assert "All sparks rescued" in page.locator("#quest").inner_text()
+    wait_for("sample.snow > 0.95 && sample.snowfall === 0")
     wait_for("value('snow') === 0 && value('wet') > 30 && value('tracks') === 0")
+    wait_for("sample.growth > 0.95")
+    wait_for("sample.rain === 1 && sample.wetness > 0.7")
     wait_for("value('leaves') >= 99")
+    assert page.evaluate("window.strikes") == 2
+    walk("ArrowLeft", 0.85)
+    wait_for("sample.leaf_kicks > 0 && peakParticles > 0")
     wait_for("value('leaves') < 80 && value('snow') > 0")
     assert not errors, errors
     browser.close()

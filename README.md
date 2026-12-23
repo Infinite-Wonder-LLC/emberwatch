@@ -6,9 +6,9 @@
 
 [![The apothecary trail cycles through snow, thaw, rain and autumn leaves](preview.gif)](https://infinite-wonder-llc.github.io/emberwatch/)
 
-Walk with **WASD** or **arrow keys**. Rescue the three sparks near the western lamp, the bend in the path and the eastern lantern. Each rescued spark circles the keeper. Watch the blue wisp pass behind a rock as the sun sets.
+Walk with **WASD** or **arrow keys**. Rescue the three sparks near the western lamp, the bend in the path and the eastern lantern. Each rescued spark circles the keeper. Stay through autumn, then walk through orange piles on the path. Leaves lift, scatter and land in new positions. The storm includes two brief lightning flashes.
 
-Use a desktop browser with WebGPU for the full effects. The page identifies the graphics backend. Canvas 2D has reduced lighting and weather support. The animation above shows a full cycle recorded from the WebGPU canvas at 5× speed.
+Use a desktop browser with WebGPU for the full effects. The page identifies the graphics backend. Canvas 2D has reduced lighting and weather support. The animation above shows a full cycle recorded from the WebGPU canvas at about 5× speed.
 
 ## Explore the Python as you play
 
@@ -16,12 +16,15 @@ Choose a topic beside the game to see the exact function that built that part of
 
 | Topic | What to watch |
 | --- | --- |
-| [Seasons](author/frostlight.py#L148) | Footprints, fresh snow, thaw, spring flowers, rain and persistent leaf cover |
-| [Sun & lamps](author/frostlight.py#L38) | Seven lamps responding to a 64-second day |
-| [Wisp](author/frostlight.py#L70) | An orbiting blue light that pulses every 3.2 seconds |
-| [Shadows](author/frostlight.py#L95) | Ray-traced shadows from eight cylinders and indirect bounce light |
-| [Relief & water](author/frostlight.py#L21) | The ground relief map and water glints |
-| [Pickups](author/frostlight.py#L123) | Contact-triggered orbits and live diagnostic readings |
+| [Seasons](author/frostlight.py#L263) | Footprints, fresh snow, thaw, spring flowers, rain and persistent leaf cover |
+| [Sun & lamps](author/frostlight.py#L39) | Seven lamps responding to a 64-second day |
+| [Wisp](author/frostlight.py#L71) | An orbiting blue light that pulses every 3.2 seconds |
+| [Shadows](author/frostlight.py#L96) | Ray-traced shadows from eight cylinders and indirect bounce light |
+| [Relief & water](author/frostlight.py#L22) | The ground relief map and water glints |
+| [Pickups](author/frostlight.py#L124) | Contact-triggered orbits and live diagnostic readings |
+| [Growth](author/frostlight.py#L149) | Staggered growth and wind across flower beds |
+| [Storm](author/frostlight.py#L228) | Six wet areas and a foreground curtain of rain |
+| [Leaf kicks](author/frostlight.py#L182) | Settled leaves and contact-triggered particle bursts |
 
 ## What runs where
 
@@ -50,16 +53,16 @@ Python runs at build time. The browser loads the JSON and stock Starforge runtim
 | --- | --- |
 | 0–12 | Snow builds. Walk to leave footprints and watch fresh snow fill them. |
 | 12–17 | Snow stays on the ground as the lamps come on. |
-| 17–27 | The snowpack thaws into water. Tracks disappear. |
-| 27–36 | Pink ground flowers appear as water drains. |
-| 36–46 | Rain wets the path again. |
-| 46–64 | Two authored leaf layers accumulate, hold and recede during the next snowfall. |
+| 17–27 | Melting snow feeds six puddles. Tracks disappear. |
+| 27–36 | 54 flowers grow from their roots in nine beds as the puddles shrink. |
+| 36–46 | Heavy wind-driven rain refills the puddles. Lightning flashes twice. |
+| 46–64 | 108 leaves drift down over two ground layers. Walk across a pile to kick up particles before the next snowfall. |
 
-The background has painted snow on the trees and roof. The additional snow on the trail is dynamic. The leaf reading measures simulated layer coverage, not a count of individual particles. This is an authored local forecast, with thaw scheduled separately from sunlight.
+The background has painted snow on the trees and roof. The additional snow on the trail is dynamic. The leaf percentage tracks seasonal coverage. The kick counter records foot contacts that move settled leaves. This is an authored local forecast, with thaw scheduled separately from sunlight.
 
 ## Build and verify
 
-The engine and SDK sources are private. Anyone can play the checked-in browser build. Rebuilding requires an authorized checkout of Starforge Drift at revision `36701172a2452a5f3f79c33104c060f4c540a073` in a sibling directory called `starforge-drift-main`, Python 3.11 with the SDK dependencies, Rust with the wasm32-unknown-unknown target and wasm-pack.
+The engine and SDK sources are private. Anyone can play the checked-in browser build. Rebuilding requires an authorized checkout of Starforge Drift at revision `33f7e73af82e40a7f2269abeab9b8d735e275ef8` in a sibling directory called `starforge-drift-main`, Python 3.11 with the SDK dependencies, Rust with the wasm32-unknown-unknown target and wasm-pack.
 
 From the demo repository in PowerShell, run the following commands with the Starforge CLI on PATH.
 

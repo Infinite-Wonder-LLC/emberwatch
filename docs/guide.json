@@ -1,26 +1,38 @@
 {
   "surface": {
-    "line": 21,
+    "line": 22,
     "code": "def surface(scene):\n    scene.sprite(\n        \"ground\",\n        asset_id=\"terrain\",\n        pos=(0, 0, -1),\n        size=SIZE,\n    )\n    scene.attach_landscape(\n        \"ground\",\n        water_rgb=0x085C7C,\n        glint=(0.26, 0.81, 0.96),\n    )\n    scene.attach_sprite_relief(\n        \"ground\", asset_id=\"relief\"\n    )"
   },
   "daylight": {
-    "line": 38,
+    "line": 39,
     "code": "def daylight(scene):\n    lamps = []\n    for i, (x, y) in enumerate(\n        [\n            (424, 570),\n            (1103, 266),\n            (1018, 96),\n            (525, 290),\n            (468, 166),\n            (278, 305),\n            (1374, 132),\n        ]\n    ):\n        name = f\"lantern{i}\"\n        lamps.append(name)\n        scene.point_light(\n            name,\n            pos=point(x, y, 0.4),\n            radius=2.4,\n            intensity=2.7,\n            color=(1, 0.45, 0.12)\n            if i < 6\n            else (0.12, 0.95, 1),\n        )\n    return b.solar_cycle(\n        start_hour=14,\n        seconds_per_day=64,\n        lamps=lamps,\n        night_tint=(0.13, 0.19, 0.37),\n    )"
   },
   "companion": {
-    "line": 70,
+    "line": 71,
     "code": "def companion(scene):\n    scene.point_light(\n        \"wisp\",\n        pos=(0, 0, 1.2),\n        asset_id=\"spark\",\n        size=(1.4, 1.4),\n        radius=3.8,\n        intensity=1.65,\n        color=(0.28, 0.84, 1),\n    )\n    scene.attach_orbit(\n        \"wisp\",\n        target=\"keeper\",\n        radii=(0.78, 0.52),\n        speed=1.65,\n        offset=(0, 0.52),\n    )\n    scene.attach_point_light_animation(\n        \"wisp\",\n        period_seconds=3.2,\n        radius=(3.2, 4.4),\n        intensity=(1.15, 2.15),\n    )"
   },
   "shadows": {
-    "line": 95,
+    "line": 96,
     "code": "def shadows(scene):\n    # Painted landmarks become world-space cylinders for the moving light.\n    blockers = [\n        (825, 347, 22, 0.64),\n        (501, 479, 19, 0.53),\n        (904, 543, 28, 0.75),\n        (1022, 476, 30, 0.96),\n        (757, 299, 12, 1.3),\n        (1084, 460, 10, 1.3),\n        (1140, 331, 10, 1.5),\n        (367, 643, 12, 1.5),\n    ]\n    scene.attach_light_shadows(\n        \"wisp\",\n        elevation=1.28,\n        half_width=0.23,\n        casters=[\n            b.shadow_caster(\n                *point(x, y)[:2], r / 83.6, h\n            )\n            for x, y, r, h in blockers\n        ],\n    )\n    scene.attach_light_bounce(\n        \"wisp\", strength=0.85, reach=1.25\n    )"
   },
   "sparks": {
-    "line": 123,
+    "line": 124,
     "code": "def sparks(scene):\n    scene.attach_diagnostics(\"keeper\")\n    for i, (x, y) in enumerate(\n        [(502, 620), (832, 386), (1110, 338)]\n    ):\n        scene.point_light(\n            f\"ember{i}\",\n            pos=point(x, y, 1.1),\n            asset_id=\"spark\",\n            size=(0.9, 0.9),\n            radius=1,\n            intensity=1.05,\n            color=(1, 0.56, 0.1),\n        )\n\n        scene.attach_orbit(\n            f\"ember{i}\",\n            target=\"keeper\",\n            radii=(0.66, 0.4),\n            speed=2,\n            phase=i * tau / 3,\n            pickup_radius=0.9,\n        )"
   },
+  "garden": {
+    "line": 149,
+    "code": "def garden(scene):\n    rng = Random(562)\n    beds = [\n        (490, 489),\n        (641, 414),\n        (553, 721),\n        (848, 505),\n        (1015, 334),\n        (908, 240),\n        (387, 591),\n        (706, 681),\n        (1160, 281),\n    ]\n    flowers = []\n    for i in range(54):\n        x, y = beds[i % len(beds)]\n        name = f\"plant{i}\"\n        flowers.append(name)\n        scene.sprite(\n            name,\n            asset_id=(\"aster\", \"buttercup\", \"iris\")[\n                rng.randrange(3)\n            ],\n            pos=point(\n                x + rng.randint(-47, 47),\n                y + rng.randint(-16, 16) - 16,\n                0.1,\n            ),\n            size=(0.33, 0.48 + rng.random() * 0.24),\n        )\n    return flowers"
+  },
+  "autumn": {
+    "line": 182,
+    "code": "def autumn(scene):\n    rng = Random(941)\n    piles = [\n        (690, 511),\n        (558, 601),\n        (789, 473),\n        (845, 392),\n        (1016, 377),\n        (455, 655),\n        (1100, 348),\n        (600, 495),\n        (920, 407),\n    ]\n    leaves = []\n    for i in range(108):\n        x, y = piles[i % len(piles)]\n        name = f\"leaf{i}\"\n        leaves.append(name)\n        scene.sprite(\n            name,\n            asset_id=(\"maple\", \"copper\", \"ochre\")[\n                rng.randrange(3)\n            ],\n            pos=point(\n                x + rng.randint(-66, 66),\n                y + rng.randint(-36, 36),\n                0.28,\n            ),\n            size=(0.23, 0.19),\n            flip_x=bool(i % 2),\n        )\n    scene.particle_emitter(\n        \"scatter\",\n        sprite_asset_id=\"maple\",\n        spawn_count=5,\n        max_live_particles=80,\n        lifetime_secs=(0.46, 0.74),\n        velocity_min=(-1.6, 1.7, 0),\n        velocity_max=(1.6, 3.1, 0),\n        acceleration=(0.5, -8, 0),\n        start_size=0.23,\n        end_size=0.11,\n    )\n    return leaves"
+  },
+  "storm": {
+    "line": 228,
+    "code": "def storm(scene):\n    pools = []\n    for i, (x, y) in enumerate(\n        [\n            (630, 557),\n            (835, 422),\n            (492, 645),\n            (746, 484),\n            (936, 376),\n            (1113, 324),\n        ]\n    ):\n        name = f\"pool{i}\"\n        pools.append(name)\n        scene.sprite(\n            name,\n            asset_id=\"puddle\",\n            pos=point(x, y, -0.53),\n            size=(1.83 - i * 0.11, 0.55),\n        )\n    streaks = []\n    rng = Random(108)\n    for i in range(148):\n        name = f\"rain{i}\"\n        streaks.append(name)\n        scene.sprite(\n            name,\n            asset_id=\"rain\",\n            pos=(rng.uniform(-11.6, 10), 0, 2),\n            size=(0.084, rng.uniform(0.28, 0.55)),\n            color=(1, 1, 1, 0.87),\n        )\n    return pools, streaks"
+  },
   "seasons": {
-    "line": 148,
-    "code": "def seasons(scene, sun):\n    scene.attach_weather(\n        \"ground\",\n        paving=[\"ground\"],\n        track_spacing=0.26,\n        leaf_layers=[\"layer0\", \"layer1\"],\n        growth_layers=[\"layer2\"],\n        solar=sun,\n        phases=[\n            b.weather_phase(\n                12,\n                snowfall=0.58,\n                leaf_rate=-0.12,\n                wind_strength=0.5,\n            ),\n            b.weather_phase(5),\n            b.weather_phase(10, thaw=1),\n            b.weather_phase(9, growth_rate=0.14),\n            b.weather_phase(\n                10, rain=0.88, growth_rate=-0.14\n            ),\n            b.weather_phase(\n                12, leaf_rate=0.1, wind_strength=0.8\n            ),\n            b.weather_phase(6),\n        ],\n        repeat=True,\n    )"
+    "line": 263,
+    "code": "def seasons(scene, sun):\n    pools, streaks = storm(scene)\n    effects = b.seasonal_effects(\n        plants=garden(scene),\n        leaves=autumn(scene),\n        leaf_burst=\"scatter\",\n        puddles=pools,\n        rain_streaks=streaks,\n        flashes=[38.4, 43.6],\n    )\n    scene.attach_weather(\n        \"ground\",\n        paving=[\"ground\"],\n        track_spacing=0.26,\n        effects=effects,\n        particle_acceleration=0.8,\n        leaf_layers=[\"layer0\", \"layer1\"],\n        growth_layers=[\"layer2\"],\n        solar=sun,\n        phases=[\n            b.weather_phase(\n                12,\n                snowfall=0.84,\n                leaf_rate=-0.12,\n                wind_strength=0.5,\n            ),\n            b.weather_phase(5),\n            b.weather_phase(10, thaw=1),\n            b.weather_phase(9, growth_rate=0.14),\n            b.weather_phase(\n                10,\n                rain=1,\n                wind_strength=1,\n                growth_rate=-0.14,\n            ),\n            b.weather_phase(\n                12, leaf_rate=0.1, wind_strength=0.8\n            ),\n            b.weather_phase(6),\n        ],\n        repeat=True,\n    )"
   }
 }

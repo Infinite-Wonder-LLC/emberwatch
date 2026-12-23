@@ -111,3 +111,14 @@ validation. Local Edge WebGPU tests collected all three sparks, counted 16
 footprints, verified thaw and observed leaves accumulate then recede as
 snow returned. The GitHub connector cannot publish the binary protobuf
 and recorded GIF together, so publish the commit through Git.
+
+## Interactive season pass
+
+Keep the same scene and gameplay. Use shared CDK weather responses for growing plants, puddles, heavy rain and lightning, thunder audio, settled leaves and particle kicks. Verify both formats and play a full loop before publishing. Roll back the public project and stock runtime together to b6d92f1.
+
+The stock host implements the weather features. The Python scene supplies
+sprite positions, phases, lightning times and the particle emitter.
+Local WebGPU verification checked 100% snow cover, thaw to 100% wetness,
+growth, rain, two lightning pulses, 9 leaf kicks and a return to snowfall.
+Audio publication requires asset review. Git transport carries the binary
+bundle, PNG sprites, protobuf and gameplay capture together.

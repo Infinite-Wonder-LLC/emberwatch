@@ -50,16 +50,17 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07111d;padd
 <canvas id="starforge-canvas" width="768" height="432" tabindex="0" aria-label="Snowy apothecary trail. Walk with WASD or the arrow keys."></canvas>
 <div id="starforge-safe-area-probe" hidden></div>
 <p id="status" role="status">Loading Starforge Drift…</p>
-<section aria-label="Live engine readings"><b id="clock">—</b><span>Snow <output id="snow">—</output></span><span>Wetness <output id="wet">—</output></span><span>Leaves <output id="leaves">—</output></span><span>Footprints <output id="tracks">—</output></span></section>
+<section aria-label="Live engine readings"><b id="clock">—</b><span>Snow <output id="snow">—</output></span><span>Wetness <output id="wet">—</output></span><span>Growth <output id="growth">—</output></span><span>Leaves <output id="leaves">—</output></span><span>Footprints <output id="tracks">—</output></span><span>Leaf kicks <output id="kicks">—</output></span></section>
 
-<p>Walk with <b>WASD</b> or the <b>arrow keys</b>. Collect the three amber sparks. Follow the blue light past rocks and lanterns to see the shadows move.</p>
-<div class="controls"><small>64-second loop</small> Snowfall → Thaw → Bloom → Rain → Autumn leaves</div>
+<p>Walk with <b>WASD</b> or the <b>arrow keys</b>. Collect the three sparks. In autumn, walk through the orange leaf piles to scatter them. Watch for two lightning flashes during the storm.</p>
+<div class="controls"><small>64-second loop</small> Snowfall → Thaw → Bloom → Thunderstorm → Autumn leaves</div>
 </article>
 <aside aria-label="Python CDK source">
 <div class="file"><strong>frostlight.py</strong><a id="github" href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/author/frostlight.py">View on GitHub ↗</a></div>
 <div class="topics" role="group" aria-label="Explore the Python source">
 <button data-topic="seasons">Seasons</button><button data-topic="daylight">Sun &amp; lamps</button><button data-topic="companion">Wisp</button>
 <button data-topic="shadows">Shadows</button><button data-topic="surface">Relief &amp; water</button><button data-topic="sparks">Pickups</button>
+<button data-topic="garden">Growth</button><button data-topic="storm">Storm</button><button data-topic="autumn">Leaf kicks</button>
 </div>
 <p id="hint" aria-live="polite"></p>
 <pre id="source" tabindex="0" aria-label="Python source">Loading Python…</pre>
@@ -73,6 +74,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07111d;padd
 const el = id => document.getElementById(id)
 const percent = n => Math.round(n*100)+'%'
 const hints = {
+  garden:"Watch plants along the banks grow from their roots. Each bed blooms in stages as the weather controller raises its growth level.",
+  storm:"Water collects in six low spots as snow melts or rain falls. Watch the puddles shrink when the ground dries.",
+  autumn:"Leaves drift down and settle in piles. Walk through a pile to push the leaves forward and send a burst of smaller leaves into the air.",
   seasons:'Walk in fresh snow. Watch tracks fill, snow melt into water and leaves gather on the path. Each weather phase gives its duration in seconds.',
   daylight:'Seven lamps follow the sun. Watch them brighten as daylight fades and the night tint turns the village blue.',
   companion:'The blue wisp circles the keeper. Its light expands and contracts every 3.2 seconds as its intensity changes.',
@@ -102,15 +106,17 @@ fetch("guide.json").then(r=>r.json()).then(guide=>{
 }).catch(()=>{el("source").textContent="Open frostlight.py on GitHub to see the source."})
 let live = false
 window.addEventListener('starforge-diagnostics', event => {
-  const {hour,snow,wetness:wet,leaves,tracks,collected:count,rain,snowfall:flakes}=JSON.parse(event.detail)
+  const {hour,snow,wetness:wet,growth,leaf_kicks,lightning,leaves,tracks,collected:count,rain,snowfall:flakes}=JSON.parse(event.detail)
   if (!live) {
     live = true
     const canvas=el('starforge-canvas')
     const backend=canvas.getContext('webgpu')?'WebGPU':canvas.getContext('webgl2')?'WebGL2':'Canvas 2D'
-    el('backend').textContent='Starforge Drift · '+backend+' · Stock runtime · 36701172'
+    el('backend').textContent='Starforge Drift · '+backend+' · Stock runtime · 33f7e73a'
     el('status').textContent=backend==='Canvas 2D'?'Reduced graphics. Use a WebGPU browser for snow, reflections and relief.':''
   }
-  el('clock').textContent=[Math.floor(hour),Math.floor(hour*60)%60].map(n=>String(n).padStart(2,'0')).join(':')+' · '+(flakes>0?'Snowfall':rain>0?'Rain':snow>0&&wet>0?'Thaw':'Clear')
+  el('clock').textContent=[Math.floor(hour),Math.floor(hour*60)%60].map(n=>String(n).padStart(2,'0')).join(':')+' · '+(lightning>0.25?'Lightning':flakes>0?'Snowfall':rain>0?'Storm':snow>0&&wet>0?'Thaw':growth>0?'Bloom':leaves>0?'Autumn':'Clear')
+  el('growth').textContent=percent(growth)
+  el('kicks').textContent=leaf_kicks
   el('snow').textContent=percent(snow)
   el('wet').textContent=percent(wet)
   el('leaves').textContent=percent(leaves)

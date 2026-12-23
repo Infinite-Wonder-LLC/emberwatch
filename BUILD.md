@@ -1,7 +1,7 @@
 # Browser build record
 
 Frostlight runs the stock Starforge Drift browser host at private revision
-`36701172a2452a5f3f79c33104c060f4c540a073`. The page selects `authored`. The engine
+`33f7e73af82e40a7f2269abeab9b8d735e275ef8`. The page selects `authored`. The engine
 build takes no Frostlight code as input. The simulation reads the generated
 project JSON. The matching protobuf file is available for inspection.
 
@@ -15,10 +15,10 @@ window.addEventListener("starforge-diagnostics", e => console.table(JSON.parse(e
 The probe samples local ground conditions at the keeper. Tracks and leaves
 are scene totals. The collection count excludes the permanent companion.
 
-Both files passed Rust CLI validation with one scene and eight assets.
+Both files passed Rust CLI validation with one scene and sixteen assets.
 Edge selected WebGPU. Keyboard checks collected all three sparks, left
 16 footprints, observed snow melt into water and saw leaf coverage build
-and recede. The README preview records the stock WebGPU canvas. The source viewer reads functions extracted by author/guide.py. The browser only selects and highlights those excerpts.
+and recede. The storm has two visual lightning pulses. The public scene has no audio binding while the original thunder sample awaits review. Nine leaf contacts triggered bursts in a test walk. The README preview records the stock WebGPU canvas. The source viewer reads functions extracted by author/guide.py. The browser only selects and highlights those excerpts.
 The public bundle contains compiled WebAssembly and embedded shaders.
 Engine and CDK sources remain private. Hashes identify the deployed
 files. Independent compilation requires private checkout access.
@@ -28,9 +28,9 @@ on Windows with Edge and WebGPU. Expect just over one simulation minute.
 
 ## SHA-256
 
-- `docs/starforge_game_bg.wasm`  `24e17cec2311635d23fce4c56c78c12d008e2789046455d46bf9298b1956fbfe`
-- `docs/starforge_game.js`  `3ea4e0103dbdeb34211e506800a03a058a47e99a7eb43fa43fb64925495a6174`
-- `docs/project.json`  `45d2a98eb400e4ec9afc0b00802e33a254ca21455af4e69aee08e91c58f77920`
-- `docs/project.pb`  `374898d4825f56f97ed38ccf9dc47f0a19ae7c7ccfe475696486e6e71b2ab342`
-- `author/frostlight.py`  `4e38aae57308ace132a3ec1783c68264c2d04326a1b4895fc32c18c8e2631330`
-- `docs/guide.json`  `6344d4e2feefc40297914e6f8fe7bb05984991f8a2035989e401b4f27e253cb2`
+- `docs/starforge_game_bg.wasm`  `edf5e3af6d97ea7fbeda7e18de7e198772bcc9b04101b2f071adf4036130218c`
+- `docs/starforge_game.js`  `63cf03bef2fa2cc1707ae2cd62ef799d00ef9b45b0e084d763815358801f86ca`
+- `docs/project.json`  `f3acdfbd369e75415a29967f21250e9fd1184867caaac5414b574d51c0318bd2`
+- `docs/project.pb`  `8c028043e000f869a7db8173fc1f98ab3b9817b635f36b69a93f9539d3bb70f0`
+- `author/frostlight.py`  `ad223f20fc41239b8dd17e5aa659e7189a11580ccf58316d6d119f1fa8f6661e`
+- `docs/guide.json`  `fbd4b009237b9198be7a4d8b325917017e62925b84ab61872bbf592df4f43336`

@@ -2,6 +2,7 @@
 
 from math import tau
 from pathlib import Path
+from random import Random
 
 from starforge import builders as b
 
@@ -145,18 +146,143 @@ def sparks(scene):
         )
 
 
+def garden(scene):
+    rng = Random(562)
+    beds = [
+        (490, 489),
+        (641, 414),
+        (553, 721),
+        (848, 505),
+        (1015, 334),
+        (908, 240),
+        (387, 591),
+        (706, 681),
+        (1160, 281),
+    ]
+    flowers = []
+    for i in range(54):
+        x, y = beds[i % len(beds)]
+        name = f"plant{i}"
+        flowers.append(name)
+        scene.sprite(
+            name,
+            asset_id=("aster", "buttercup", "iris")[
+                rng.randrange(3)
+            ],
+            pos=point(
+                x + rng.randint(-47, 47),
+                y + rng.randint(-16, 16) - 16,
+                0.1,
+            ),
+            size=(0.33, 0.48 + rng.random() * 0.24),
+        )
+    return flowers
+
+
+def autumn(scene):
+    rng = Random(941)
+    piles = [
+        (690, 511),
+        (558, 601),
+        (789, 473),
+        (845, 392),
+        (1016, 377),
+        (455, 655),
+        (1100, 348),
+        (600, 495),
+        (920, 407),
+    ]
+    leaves = []
+    for i in range(108):
+        x, y = piles[i % len(piles)]
+        name = f"leaf{i}"
+        leaves.append(name)
+        scene.sprite(
+            name,
+            asset_id=("maple", "copper", "ochre")[
+                rng.randrange(3)
+            ],
+            pos=point(
+                x + rng.randint(-66, 66),
+                y + rng.randint(-36, 36),
+                0.28,
+            ),
+            size=(0.23, 0.19),
+            flip_x=bool(i % 2),
+        )
+    scene.particle_emitter(
+        "scatter",
+        sprite_asset_id="maple",
+        spawn_count=5,
+        max_live_particles=80,
+        lifetime_secs=(0.46, 0.74),
+        velocity_min=(-1.6, 1.7, 0),
+        velocity_max=(1.6, 3.1, 0),
+        acceleration=(0.5, -8, 0),
+        start_size=0.23,
+        end_size=0.11,
+    )
+    return leaves
+
+
+def storm(scene):
+    pools = []
+    for i, (x, y) in enumerate(
+        [
+            (630, 557),
+            (835, 422),
+            (492, 645),
+            (746, 484),
+            (936, 376),
+            (1113, 324),
+        ]
+    ):
+        name = f"pool{i}"
+        pools.append(name)
+        scene.sprite(
+            name,
+            asset_id="puddle",
+            pos=point(x, y, -0.53),
+            size=(1.83 - i * 0.11, 0.55),
+        )
+    streaks = []
+    rng = Random(108)
+    for i in range(148):
+        name = f"rain{i}"
+        streaks.append(name)
+        scene.sprite(
+            name,
+            asset_id="rain",
+            pos=(rng.uniform(-11.6, 10), 0, 2),
+            size=(0.084, rng.uniform(0.28, 0.55)),
+            color=(1, 1, 1, 0.87),
+        )
+    return pools, streaks
+
+
 def seasons(scene, sun):
+    pools, streaks = storm(scene)
+    effects = b.seasonal_effects(
+        plants=garden(scene),
+        leaves=autumn(scene),
+        leaf_burst="scatter",
+        puddles=pools,
+        rain_streaks=streaks,
+        flashes=[38.4, 43.6],
+    )
     scene.attach_weather(
         "ground",
         paving=["ground"],
         track_spacing=0.26,
+        effects=effects,
+        particle_acceleration=0.8,
         leaf_layers=["layer0", "layer1"],
         growth_layers=["layer2"],
         solar=sun,
         phases=[
             b.weather_phase(
                 12,
-                snowfall=0.58,
+                snowfall=0.84,
                 leaf_rate=-0.12,
                 wind_strength=0.5,
             ),
@@ -164,7 +290,10 @@ def seasons(scene, sun):
             b.weather_phase(10, thaw=1),
             b.weather_phase(9, growth_rate=0.14),
             b.weather_phase(
-                10, rain=0.88, growth_rate=-0.14
+                10,
+                rain=1,
+                wind_strength=1,
+                growth_rate=-0.14,
             ),
             b.weather_phase(
                 12, leaf_rate=0.1, wind_strength=0.8
@@ -239,6 +368,14 @@ def project():
         "layer0",
         "layer1",
         "layer2",
+        "aster",
+        "iris",
+        "buttercup",
+        "maple",
+        "ochre",
+        "copper",
+        "rain",
+        "puddle",
     ):
         game.sprite_asset(
             asset, f"assets/{asset}.png"
