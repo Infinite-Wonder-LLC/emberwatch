@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-starforge-game="authored">
+<html lang="en" data-starforge-game="authored" data-starforge-previews>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Starforge Drift · Python CDK · Frostlight</title>
@@ -38,6 +38,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07111d;padd
 .fn{color:var(--blue)}.num{color:var(--gold)}.str{color:#aed7ad}.comment{color:#97aec3}
 @media(max-width:1020px){.grid{grid-template-columns:1fr;gap:14px}#hint{min-height:0}pre{flex-basis:330px}section{font-size:14px}}
 @media(max-width:600px){section{font-size:13px;gap:8px}#clock{width:100%}header{margin-bottom:12px}nav{gap:12px}pre{padding:12px;font-size:12px}h1 span{display:block}}
+.jump{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
+.jump button{font-size:14px;padding:9px 2px}
+.jump button::before{content:"▶";color:var(--blue);font-size:.7em;margin-right:6px}
+.jump button[aria-pressed=true]::before{color:#152336}
+button:disabled{cursor:wait;opacity:.55}
+#playing{color:var(--gold);font-size:13px}
+@media(max-width:600px){.jump button{font-size:12px}.jump button::before{display:none}}
 </style>
 <main>
 <header>
@@ -52,11 +59,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07111d;padd
 <p id="status" role="status">Loading Starforge Drift…</p>
 <section aria-label="Live engine readings"><b id="clock">—</b><span>Snow <output id="snow">—</output></span><span>Wetness <output id="wet">—</output></span><span>Growth <output id="growth">—</output></span><span>Leaves <output id="leaves">—</output></span><span>Footprints <output id="tracks">—</output></span><span>Leaf kicks <output id="kicks">—</output></span></section>
 
-<p>Click the scene or press a movement key to enable music and thunder. Walk with <b>WASD</b> or the <b>arrow keys</b>. Collect the three sparks. In autumn, walk through the orange leaf piles to scatter them. Listen for thunder just after each lightning flash.</p>
-<div class="controls"><small>64-second loop</small> Snowfall → Thaw → Bloom → Thunderstorm → Autumn leaves</div>
+<div class="jump" role="group" aria-label="Jump to a season">
+<button data-jump="seasons">Snowfall</button>
+<button data-jump="thaw">Thaw</button>
+<button data-jump="garden">Bloom</button>
+<button data-jump="storm">Storm</button>
+<button data-jump="autumn">Leaf kicks</button>
+</div>
+<div class="controls"><small>64-second loop</small><span id="playing" role="status">Choose a moment to play it now</span></div>
+<p>Click a season or Python topic to jump into the game with sound. Use <b>WASD</b> or the <b>arrow keys</b> to take over a guided walk. The storm includes two lightning flashes.</p>
 </article>
 <aside aria-label="Python CDK source">
-<div class="file"><strong>frostlight.py</strong><a id="github" href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/author/frostlight.py">View on GitHub ↗</a></div>
+<div class="file"><strong>Play a feature</strong><a id="github" href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/author/frostlight.py">View on GitHub ↗</a></div>
 <div class="topics" role="group" aria-label="Explore the Python source">
 <button data-topic="seasons">Seasons</button><button data-topic="daylight">Sun &amp; lamps</button><button data-topic="companion">Wisp</button>
 <button data-topic="shadows">Shadows</button><button data-topic="surface">Relief &amp; water</button><button data-topic="sparks">Pickups</button>
@@ -69,7 +83,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07111d;padd
 </div>
 <footer><span id="backend">Starforge Drift · Rust / WebAssembly</span>
 <nav><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/author/deep_theme.sfmusic.json">Music recipe ↗</a><a href="project.json">Scene JSON</a><a href="project.pb" download>Protobuf</a><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/BUILD.md">Engine build ↗</a></nav></footer>
-<p>Python builds the scene. The stock Starforge runtime runs the game and sends the readings above to this page. Select a topic to inspect the Python while you play.</p>
+<p>Python builds the scene. The stock Starforge runtime runs the game and sends the readings above to this page. Each button plays a moment and shows the matching function from frostlight.py. Guided walks start at the trail entrance. You keep your collected sparks.</p>
 </main>
 <script type="module">
 const el = id => document.getElementById(id)
@@ -87,6 +101,13 @@ const hints = {
   sparks:'Walk within 0.9 world units of a spark to start its orbit. The probe on the keeper reports the collection count and local weather.'
 }
 const buttons = [...document.querySelectorAll("[data-topic]")]
+const jumps = [...document.querySelectorAll("[data-jump]")]
+const controls = [...buttons,...jumps]
+controls.forEach(button=>button.disabled=true)
+let ready=false, clearNotice
+function enablePreviews(){
+  if(ready && live) controls.forEach(button=>button.disabled=false)
+}
 function showTopic(guide, topic) {
   const {line,code} = guide[topic]
   buttons.forEach(button => button.setAttribute("aria-pressed",button.dataset.topic===topic))
@@ -102,8 +123,29 @@ function showTopic(guide, topic) {
   }
   source.scrollTo(0,0)
 }
-fetch("guide.json").then(r=>r.json()).then(guide=>{
-  for(const button of buttons) button.onclick=()=>showTopic(guide,button.dataset.topic)
+fetch("guide.json?v=cf425a8a").then(r=>r.json()).then(guide=>{
+  for(const button of controls){
+    const key=button.dataset.topic || button.dataset.jump
+    const topic=key==="thaw"?"seasons":key
+    const preview=key==="thaw"?guide.seasons.thaw:guide[topic].preview
+    button.dataset.starforgePreview=JSON.stringify(preview)
+    button.onclick=()=>{
+      showTopic(guide,topic)
+      jumps.forEach(j=>j.setAttribute("aria-pressed",j.dataset.jump===key))
+      el("playing").textContent=button.textContent+" · "+(preview.walk.length?"Guided walk":"Live preview")
+      clearTimeout(clearNotice)
+      clearNotice=setTimeout(()=>{
+        el("playing").textContent="Choose a moment to play it now"
+        jumps.forEach(j=>j.setAttribute("aria-pressed","false"))
+      },5000)
+      if(key==="thaw") el("hint").textContent="As the snowpack melts, the wetness rises. Watch six puddles grow along the trail and shrink as the ground dries."
+      if(matchMedia("(max-width:1020px)").matches && button.dataset.topic) {
+        el("starforge-canvas").scrollIntoView({block:"start"})
+      }
+    }
+  }
+  ready=true
+  enablePreviews()
   showTopic(guide,"seasons")
 }).catch(()=>{el("source").textContent="Open frostlight.py on GitHub to see the source."})
 let live = false
@@ -111,9 +153,10 @@ window.addEventListener('starforge-diagnostics', event => {
   const {hour,snow,wetness:wet,growth,leaf_kicks,lightning,leaves,tracks,collected:count,rain,snowfall:flakes}=JSON.parse(event.detail)
   if (!live) {
     live = true
+    enablePreviews()
     const canvas=el('starforge-canvas')
     const backend=canvas.getContext('webgpu')?'WebGPU':canvas.getContext('webgl2')?'WebGL2':'Canvas 2D'
-    el('backend').textContent='Starforge Drift · '+backend+' · Stock runtime · 33f7e73a'
+    el('backend').textContent='Starforge Drift · '+backend+' · Stock runtime · cf425a8a'
     el('status').textContent=backend==='Canvas 2D'?'Reduced graphics. Use a WebGPU browser for snow, reflections and relief.':''
   }
   el('clock').textContent=[Math.floor(hour),Math.floor(hour*60)%60].map(n=>String(n).padStart(2,'0')).join(':')+' · '+(lightning>0.25?'Lightning':flakes>0?'Snowfall':rain>0?'Storm':snow>0&&wet>0?'Thaw':growth>0?'Bloom':leaves>0?'Autumn':'Clear')
@@ -127,7 +170,7 @@ window.addEventListener('starforge-diagnostics', event => {
 })
 function failed(){el('status').textContent='Starforge could not start. Try a desktop browser with WebGPU enabled.'}
 window.addEventListener('unhandledrejection',failed)
-try {const {default:init}=await import('./starforge_game.js');await init()} catch(e){failed();console.error(e)}
+try {const {default:init}=await import('./starforge_game.js?v=cf425a8a');await init({module_or_path:'./starforge_game_bg.wasm?v=cf425a8a'})} catch(e){failed();console.error(e)}
 setTimeout(()=>{if(!live)failed()},25000)
 </script>
 </html>

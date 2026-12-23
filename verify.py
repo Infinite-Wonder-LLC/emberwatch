@@ -55,6 +55,11 @@ with sync_playwright() as driver:
     }.items():
         page.locator(f'[data-topic="{topic}"]').click()
         entry = functions[topic]
+        page.wait_for_function(
+            "t => Math.abs(((sample.hour+10)%24)*64/24 - t) < 0.7",
+            arg=entry["preview"]["seconds"],
+            timeout=4500,
+        )
         start = entry["line"]
         end = start + len(entry["code"].splitlines()) - 1
         text = page.locator("#source").text_content()
@@ -64,7 +69,30 @@ with sync_playwright() as driver:
             page.locator("#github").get_attribute("href").endswith(f"#L{start}-L{end}")
         )
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
-    page.locator('[data-topic="seasons"]').click()
+
+    def jump(key, condition):
+        page.locator(f'[data-jump="{key}"]').click()
+        page.wait_for_function(condition, timeout=6000)
+        print(key, page.locator("section").inner_text().replace("\n", " "), flush=True)
+
+    jump("thaw", "sample.snow > 0.5 && sample.wetness > 0.12")
+    jump("garden", "sample.growth > 0.35")
+    jump("storm", "sample.rain === 1 && sample.lightning > 0.35")
+    jump("autumn", "sample.leaf_kicks > 0 && sample.particles > 0")
+    jump("seasons", "sample.snowfall > 0 && sample.tracks > 0")
+    page.locator('[data-topic="sparks"]').click()
+    page.wait_for_function("sample.collected === 3", timeout=9000)
+    jump("garden", "sample.growth > 0.25 && sample.collected === 3")
+    page.reload()
+    page.wait_for_function("window.sample && sample.collected === 0")
+    page.locator('[data-topic="sparks"]').click()
+    page.keyboard.down("ArrowRight")
+    page.wait_for_timeout(240)
+    page.keyboard.up("ArrowRight")
+    page.wait_for_timeout(1200)
+    assert page.evaluate("sample.collected") == 0
+    page.reload()
+    page.wait_for_function("window.sample && sample.snowfall>0")
     page.locator("canvas").click(position={"x": 12, "y": 12})
     page.wait_for_function(
         "playback.some(x => x.sound.loop && x.sound.currentTime > 0)"

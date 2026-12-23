@@ -139,3 +139,19 @@ validated with 18 assets. The browser test observes media playback
 and timing without providing any sound implementation to the game.
 Git transport publishes the WAVs and protobuf together because the
 connector has no binary upload operation.
+
+## Interactive browser previews
+
+Keep the same authored scene. Add an opt-in host control for seeking weather
+and playing short, cancellable movement samples through standard input.
+Author the preview list in Python. The host guide is separate from the
+project encodings. Preserve pickup progress and avoid replaying skipped
+audio. Test weather parity, invalid requests, controls, browser playback
+and the normal loop. Revert the public bundle and private change together.
+No matching open weather preview issue found. Board operations unavailable.
+
+Implemented ten playable topics and five quick jumps with browser_preview
+in author/guide.py. Verified all buttons, audio activation, guided collection,
+keyboard takeover, leaf particles and retained progress in Edge. No game
+project, art or audio changes. Use Git transport to publish the binary
+runtime alongside its matching JavaScript loader. Roll back to 8eb67d3.

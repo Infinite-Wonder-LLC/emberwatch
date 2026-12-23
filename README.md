@@ -12,7 +12,11 @@ Use a desktop browser with WebGPU for the full effects. The page identifies the 
 
 ## Explore the Python as you play
 
-Choose a topic beside the game to see the exact function that built that part of the scene. Switching topics leaves the game running.
+Choose a moment below the canvas or click a topic beside the game. **Storm** jumps to a downpour just before lightning. **Leaf kicks** walks the keeper through a pile. **Pickups** demonstrates the route to all three sparks.
+
+Each choice jumps the live weather clock and shows the matching Python function. Guided walks begin at the trail entrance. Use WASD or the arrow keys to take over. Weather jumps clear old tracks and displaced leaves. Collected sparks stay with you until you restart.
+
+[The Python guide](author/guide.py) sets the timing and directions through the CDK. The engine performs the movement, collisions, pickups and weather simulation.
 
 | Topic | What to watch |
 | --- | --- |
@@ -67,7 +71,7 @@ The background has painted snow on the trees and roof. The additional snow on th
 
 ## Build and verify
 
-The engine and SDK sources are private. Anyone can play the checked-in browser build. Rebuilding requires an authorized checkout of Starforge Drift at revision `33f7e73af82e40a7f2269abeab9b8d735e275ef8` in a sibling directory called `starforge-drift-main`, Python 3.11 with the SDK dependencies, Rust with the wasm32-unknown-unknown target and wasm-pack.
+The engine and SDK sources are private. Anyone can play the checked-in browser build. Rebuilding requires an authorized checkout of Starforge Drift at revision `cf425a8ae31944c17dcb750c1ef5a62f8a28fc7d` in a sibling directory called `starforge-drift-main`, Python 3.11 with the SDK dependencies, Rust with the wasm32-unknown-unknown target and wasm-pack.
 
 From the demo repository in PowerShell, run the following commands with the Starforge CLI on PATH.
 
@@ -76,7 +80,7 @@ From the demo repository in PowerShell, run the following commands with the Star
 starforge audio render --recipe author/deep_theme.sfmusic.json --out target/music-review
 $env:PYTHONPATH = (Resolve-Path ../starforge-drift-main/sdk-python).Path
 uv run --python 3.11 --with "protobuf>=7.35.1" python author/frostlight.py
-uv run python author/guide.py
+uv run --python 3.11 --with "protobuf>=7.35.1" python author/guide.py
 starforge validate docs/project.json
 starforge validate docs/project.pb
 $env:CARGO_PROFILE_RELEASE_LTO = "off"
