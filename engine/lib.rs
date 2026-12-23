@@ -1,3 +1,4 @@
+mod cover;
 const W: i32 = 480;
 const H: i32 = 270;
 
@@ -44,6 +45,7 @@ impl Season {
     }
 }
 struct Scene {
+    cover: cover::Cover,
     pixels: Vec<Color>,
     height: Vec<u8>,
     trees: Vec<(i32, i32, i32)>,
@@ -103,6 +105,7 @@ impl Scene {
             }
         }
         Self {
+            cover: cover::Cover::new(),
             pixels: vec![0; N],
             height,
             trees,
@@ -141,6 +144,7 @@ impl Scene {
             .back()
             .is_none_or(|&(i, j)| dist(x - i, y - j) > 36)
         {
+            self.cover.disturb(x, y);
             self.tracks.push_back((x, y));
             if self.tracks.len() > 26 {
                 self.tracks.pop_front();
@@ -207,9 +211,9 @@ impl Scene {
         self.rect(x - 4, y - 19, 8, 19, 0x362441);
         self.rect(x - 2, y - 17, 3, 16, 0x92574a);
         let base = s.color([0x21446a, 0x216252, 0x114940, 0x793640]);
-        let leaf = s.color([0x81accb, 0x75b854, 0x3d9551, 0xe16a33]);
-        let cap = s.color([0xf3fbff, 0xc6df6a, 0x92c84c, 0xffb844]);
-        if s != Season::Winter && x % 3 != 0 {
+        let leaf = s.color([0x35686a, 0x75b854, 0x3d9551, 0xe16a33]);
+        let cap = s.color([0x699e93, 0xc6df6a, 0x92c84c, 0xffb844]);
+        if s != Season::Winter && x % 3 != 0 && self.cover.at(x, y - h / 2).snow < 0.1 {
             for (a, b, r) in [(0, 0, 17), (-11, -6, 11), (10, -5, 11), (0, -14, 14)] {
                 let yy = y - h / 2 + b;
                 self.oval(x + a, yy, r, r - 1, base);
@@ -247,13 +251,28 @@ impl Scene {
                         } else {
                             cap
                         };
-                        self.rect(x + u, v, 1, 2, shade)
+                        let snow = self.cover.at(x + u, v).snow;
+                        self.rect(
+                            x + u,
+                            v,
+                            1,
+                            2,
+                            if shade == base {
+                                base
+                            } else {
+                                mix(
+                                    shade,
+                                    if shade == cap { 0xf5fcff } else { 0x85b5d9 },
+                                    snow * 1.45,
+                                )
+                            },
+                        )
                     }
                 }
             }
         }
     }
-    fn home(&mut self, x: i32, y: i32, s: Season, t: f32, id: usize) {
+    fn home(&mut self, x: i32, y: i32, t: f32, id: usize) {
         let ink = 0x39283e;
         self.rect(x - 31, y - 32, 62, 34, ink);
         for j in 0..6 {
@@ -283,11 +302,7 @@ impl Scene {
                 y - 7,
                 16,
                 2,
-                if s == Season::Winter {
-                    0xe6faff
-                } else {
-                    0x764035
-                },
+                mix(0x764035, 0xe6faff, self.cover.at(x + a, y - 7).snow),
             );
         }
         let tile = [0xb13f43, 0x397885, 0x8f4770][id];
@@ -301,12 +316,16 @@ impl Scene {
                     } else {
                         tile
                     };
-                    if s == Season::Winter && j > 4 + hash(i / 5, x) % 6 {
-                        c = if j < 12 || i > w - 8 {
-                            0x9cbfdf
-                        } else {
-                            0xf7feff
-                        }
+                    if j > 4 + hash(i / 5, x) % 6 {
+                        c = mix(
+                            c,
+                            if j < 12 || i > w - 8 {
+                                0x9cbfdf
+                            } else {
+                                0xf7feff
+                            },
+                            self.cover.at(x + i, y - 25 - j).snow * 1.5,
+                        )
                     }
                     self.put(x + i, y - 25 - j, c)
                 }
@@ -317,11 +336,7 @@ impl Scene {
             y - 56,
             56,
             4,
-            if s == Season::Winter {
-                0xffffff
-            } else {
-                0x753549
-            },
+            mix(0x753549, 0xffffff, self.cover.at(x, y - 56).snow),
         );
         self.rect(x + 14, y - 64, 9, 20, 0x794253);
         self.rect(x + 12, y - 66, 13, 4, ink);
@@ -338,9 +353,9 @@ impl Scene {
     }
 
     fn ground(&mut self, t: f32, s: Season) {
-        let grass = s.color([0xd8ecfa, 0x8bc957, 0x6fb049, 0xcda24d]);
-        let shade = s.color([0xa4c6e5, 0x56a057, 0x43894c, 0xb57542]);
-        let road = s.color([0xafaaca, 0xecc38b, 0xe9b679, 0xe9b96b]);
+        let grass = s.color([0x88a99c, 0x8bc957, 0x6fb049, 0xcda24d]);
+        let shade = s.color([0x628578, 0x56a057, 0x43894c, 0xb57542]);
+        let road = s.color([0xbd9271, 0xecc38b, 0xe9b679, 0xe9b96b]);
         for y in 0..H {
             let center = river(y);
             for x in 0..W {
@@ -380,6 +395,28 @@ impl Scene {
                         0x399fbb
                     };
                 }
+                if d > 22 {
+                    let cell = self.cover.at(x, y);
+                    let powder = (cell.snow * 1.45 - (h % 13) as f32 * 0.012).max(0.);
+                    if cell.leaf != 0 && (x % 3 != 0 || y % 3 == 1) {
+                        c = if y % 3 == 2 {
+                            mix(cell.leaf, 0x542430, 0.5)
+                        } else {
+                            cell.leaf
+                        }
+                    }
+                    c = mix(
+                        c,
+                        if path {
+                            0xbec4dc
+                        } else if c == shade {
+                            0xa4c6e5
+                        } else {
+                            0xdff3ff
+                        },
+                        powder,
+                    )
+                }
                 self.put(x, y, c)
             }
         }
@@ -396,11 +433,7 @@ impl Scene {
                     y - 2,
                     3,
                     2,
-                    if s == Season::Winter {
-                        0xffffff
-                    } else {
-                        0x979083
-                    },
+                    mix(0x979083, 0xffffff, self.cover.at(x, y).snow),
                 );
             } else {
                 self.rect(x, y - 2, 1, 3, shade);
@@ -429,21 +462,31 @@ impl Scene {
                 y,
                 77,
                 1,
-                if s == Season::Winter {
-                    0xffffff
-                } else {
-                    0xffc079
-                },
+                mix(0xffc079, 0xffffff, self.cover.at(311, y).snow),
             );
             for x in (270..348).step_by(15) {
                 self.rect(x, y - 5, 5, 10, 0x532f40);
                 self.rect(x, y - 6, 5, 3, 0xf7ddba)
             }
         }
-        if s == Season::Winter {
+        for x in 271..346 {
+            for y in 131..155 {
+                let cell = self.cover.at(x, y);
+                let p = &mut self.pixels[(y * W + x) as usize];
+                if cell.leaf != 0 && x % 3 != 0 {
+                    *p = cell.leaf
+                }
+                *p = mix(
+                    *p,
+                    0xf6fcff,
+                    cell.snow * if x % 6 == 0 { 0.25 } else { 0.8 },
+                )
+            }
+        }
+        {
             for i in 0..self.tracks.len() {
                 let (x, y) = self.tracks[i];
-                if (x - river(y)).abs() > 25 {
+                if (x - river(y)).abs() > 25 && self.cover.at(x, y).snow > 0.08 {
                     self.rect(x - 2 + 4 * (i as i32 % 2), y, 3, 2, 0x879abd)
                 }
             }
@@ -461,7 +504,7 @@ impl Scene {
         let py = self.y as i32;
         let lx = px + self.face * 11;
         self.ground(t, s);
-        if s == Season::Winter {
+        if self.cover.depth > 42 {
             self.oval(380, 199, 14, 4, 0x96afd4);
             for (y, r) in [(190, 10), (176, 8)] {
                 self.oval(380, y, r + 1, r + 1, 0x6681ad);
@@ -480,7 +523,7 @@ impl Scene {
                 self.rect(379, y, 2, 2, 0x302643)
             }
         }
-        if s != Season::Winter {
+        if self.cover.depth <= 42 {
             self.oval(380, 196, 13, 7, 0x52577b);
             self.oval(379, 193, 11, 6, 0x929799);
             self.oval(376, 190, 6, 2, 0xc0c8bc)
@@ -495,11 +538,7 @@ impl Scene {
                     y - 11,
                     4,
                     3,
-                    if s == Season::Winter {
-                        0xffffff
-                    } else {
-                        0xe9ab69
-                    },
+                    mix(0xe9ab69, 0xffffff, self.cover.at(x + j * 8, y - 11).snow),
                 );
             }
         }
@@ -520,7 +559,7 @@ impl Scene {
             self.tree(x, y, h, s)
         }
         for (i, (x, y)) in HOMES.into_iter().enumerate() {
-            self.home(x, y, s, t, i)
+            self.home(x, y, t, i)
         }
         for (x, y) in LAMPS {
             self.oval(x, y, 8, 3, 0x605269);
@@ -624,21 +663,15 @@ impl Scene {
                 }
             }
         }
-        if s == Season::Autumn || s == Season::Spring {
-            for i in 0..75 {
-                let x = (hash(i, 78) + (t * 14.) as i32 + (wave(t + i as f32) * 8.) as i32) % W;
-                let y = (hash(i, 34) + (t * 10.) as i32) % H;
-                self.rect(
-                    x,
-                    y,
-                    3,
-                    2,
-                    if s == Season::Autumn {
-                        0xff7332
-                    } else {
-                        0xffc5e7
-                    },
-                )
+        for i in 0..self.cover.air.len() {
+            let f = self.cover.air[i];
+            let (x, y) = f.position();
+            if f.tint == 0 {
+                let size = 1 + f.x % 2;
+                self.rect(x, y, size, size, 0xffffff)
+            } else {
+                self.rect(x - 1, y, 4, 2, f.tint);
+                self.rect(x + 1, y - 1, 2, 1, 0xffda86)
             }
         }
         if storm && t % 7. < 0.21 {
@@ -651,21 +684,19 @@ impl Scene {
         } else if wet {
             540
         } else if snow {
-            330
+            0
         } else {
             38
         } {
             let v = hash(i, 55) % 55;
             let mut x = hash(i, 36);
             let mut y = hash(i, 38);
-            if wet || snow {
-                y = (y + (t * (v + if snow { 16 } else { 260 }) as f32) as i32) % H;
+            if wet {
+                y = (y + (t * (v + 260) as f32) as i32) % H;
                 x = (x + 960 - (t * if storm { 138. } else { 27. }) as i32
                     + (wave(t + i as f32) * 7.) as i32)
                     .rem_euclid(W);
-                if snow {
-                    self.rect(x, y, 1 + i % 2, 1 + i % 2, 0xeffaff)
-                } else {
+                {
                     for j in 0..5 + v / 12 {
                         let u = (x - j / if storm { 2 } else { 5 }).max(0);
                         if y + j < H {
@@ -700,21 +731,20 @@ pub extern "C" fn frame(
 ) -> *const Color {
     GAME.with_borrow_mut(|g| {
         g.step(dt, dx, dy);
-        g.draw(
-            t,
-            hour,
-            weather,
-            rays,
-            dx != 0. || dy != 0.,
-            match season {
-                1 => Season::Spring,
-                2 => Season::Summer,
-                3 => Season::Autumn,
-                _ => Season::Winter,
-            },
-        );
+        let s = match season {
+            1 => Season::Spring,
+            2 => Season::Summer,
+            3 => Season::Autumn,
+            _ => Season::Winter,
+        };
+        g.cover.advance(dt, s, weather, hour);
+        g.draw(t, hour, weather, rays, dx != 0. || dy != 0., s);
         g.pixels.as_ptr()
     })
+}
+#[no_mangle]
+pub extern "C" fn cover_state() -> u32 {
+    GAME.with_borrow(|g| g.cover.depth | (g.cover.leaves << 8))
 }
 #[no_mangle]
 pub extern "C" fn state() -> u32 {

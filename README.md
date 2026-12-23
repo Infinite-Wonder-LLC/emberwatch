@@ -2,18 +2,19 @@
 
 **[Play in your browser ↗](https://infinite-wonder-llc.github.io/emberwatch/)** · No install · Keyboard, mouse or touch
 
-[![Walk through winter snow, spring blossoms, summer greenery and autumn leaves](preview.gif)](https://infinite-wonder-llc.github.io/emberwatch/)
+[![Watch snow stick and melt, autumn leaves settle, and rain wash the trail](preview.gif)](https://infinite-wonder-llc.github.io/emberwatch/)
 
 Carry a lantern through a top-down village and light three blue beacons. Follow the path to the western cottage, head south at the fork, then cross the wooden bridge to the east. Walk with **WASD**, **arrow keys**, or hold a point on the map to steer.
 
-## Four seasons on the same trail
+## Watch the ground change
 
-- **Winter** opens at 16:00 with falling snow. Look for footprints, snowy roofs, a frozen river and the snowman east of the bridge.
-- **Spring** brings pink blossoms and drifting petals.
-- **Summer** fills the banks with green foliage and yellow wildflowers.
-- **Autumn** turns the canopy orange and scatters leaves over the path.
+**Auto seasons** starts at 13:00 and loops through 45 seconds of weather. Watch the red tiles on the western cottage disappear under snow, then reappear in patches. Follow the trail through spring petals and summer greenery. Autumn leaves settle on the paths and bridge until rain washes them away.
 
-Change season without losing your lights. Each season starts with its own default weather. Choose clear skies, rain, storm, snow or fog to experiment. Storm mode includes brief flashes.
+- **Snow** deposits powder on the ground, bridge, trees and rooftops. Walk to press tracks into the snow. The snow percentage measures mean depth across the map.
+- **Clear** stops new snowfall. Set the clock to midnight in winter to preserve the snow, or noon to melt it. Rain accelerates the thaw.
+- **Autumn** drops amber and red leaves. Switch to summer to stop new leaves falling. The counter includes settled leaves and petals, even those buried under snow. Walk across them or choose rain to clear them faster.
+
+Selecting a season, weather or time takes manual control. Press **Auto seasons** to resume the sequence. Pausing the clock holds the sun in place while particles keep moving. Restart clears the ground and the three beacons. Storm mode includes brief flashes.
 
 ## Watch the shadows move
 

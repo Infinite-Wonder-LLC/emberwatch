@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}
 body{background:#0d1020;color:#f6eddd;font:15px system-ui;margin:0;display:grid;min-height:100svh;place-items:center}
-main{width:min(1120px,95vw,125vh);padding:18px 0}
+main{width:min(1120px,95vw,120vh);padding:18px 0}
 header,footer,section,label,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 header,footer{justify-content:space-between}
 header{margin-bottom:15px}
@@ -22,7 +22,7 @@ label{gap:9px}
 input{accent-color:#ffb96a;cursor:pointer;margin:0}
 footer{padding-top:12px;color:#b8bcd3;font-size:14px}
 a{color:inherit}
-output{font:16px monospace}
+output{font:16px monospace}#cover{color:#bde6ff;font-variant-numeric:tabular-nums;font-size:14px}
 @media(max-width:700px){main{width:96vw}button{padding:8px;font-size:13px}section{gap:10px}header{gap:6px}body{font-size:14px}}
 </style>
 <main>
@@ -32,10 +32,11 @@ output{font:16px monospace}
 <nav aria-label="Season"><button>Winter</button><button>Spring</button><button>Summer</button><button>Autumn</button></nav>
 <nav aria-label="Weather"><button>Clear</button><button>Rain</button><button>Storm</button><button>Snow</button><button>Fog</button></nav>
 </section><section><label><output>16:00</output><input aria-label="Time of day" type="range" min="0" max="1439" value="960"></label>
+<span id="cover"></span><button id="show" aria-pressed="true">Auto seasons</button>
 <button id="cycle">Pause clock</button>
 <label><input type="checkbox" id="rays" checked>Ray shadows</label>
 </section>
 <footer><span>Walk with <b>↑ ← ↓ →</b> or <b>WASD</b>, or hold anywhere on the map.</span><nav><button id="restart">Restart</button> &nbsp; <a href="https://github.com/Infinite-Wonder-LLC/emberwatch">View source ↗</a></nav></footer>
 </main>
-<script type="module" src="play.js?v=2"></script>
+<script type="module" src="play.js?v=3"></script>
 </html>
