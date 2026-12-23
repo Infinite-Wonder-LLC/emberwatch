@@ -17,3 +17,10 @@ README animation. Native tests passed for all weather presets, shadow angles
 and beacon completion. Strict Clippy passed. Edge completed and restarted the
 game locally. The demo has no native renderer dependency or private assets.
 No release of the parent engine or changes to its tooling are required.
+
+The public Pages build passed an Edge keyboard playthrough and restart.
+A 390 px emulated touch viewport verified walking to a beacon, scrubbing
+the clock, selecting fog and fitting the controls without horizontal scroll.
+GitHub CLI configured the repository and Pages because those operations
+were unavailable in the connector. Git pushed the initial binary build
+because the connector commit operation requires an existing parent.
