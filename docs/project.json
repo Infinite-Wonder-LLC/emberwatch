@@ -1,0 +1,1101 @@
+{
+  "schema_version": 2,
+  "name": "Frostlight",
+  "assets": [
+    {
+      "id": "terrain",
+      "path": "assets/terrain.png",
+      "kind": "sprite"
+    },
+    {
+      "id": "canopy",
+      "path": "assets/canopy.png",
+      "kind": "sprite"
+    },
+    {
+      "id": "relief",
+      "path": "assets/relief.png",
+      "kind": "sprite"
+    },
+    {
+      "id": "spark",
+      "path": "assets/spark.png",
+      "kind": "sprite"
+    },
+    {
+      "id": "keeper",
+      "path": "assets/keeper.png",
+      "kind": "sprite"
+    },
+    {
+      "id": "layer0",
+      "path": "assets/layer0.png",
+      "kind": "sprite"
+    },
+    {
+      "id": "layer1",
+      "path": "assets/layer1.png",
+      "kind": "sprite"
+    },
+    {
+      "id": "layer2",
+      "path": "assets/layer2.png",
+      "kind": "sprite"
+    }
+  ],
+  "initial_scene": "crossing",
+  "scenes": [
+    {
+      "id": "crossing",
+      "name": "Frostlight",
+      "camera": {
+        "transform": {
+          "position": [
+            0.0,
+            0.0,
+            10.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "projection": {
+          "type": "orthographic",
+          "half_height": 5.625,
+          "near": 0.10000000149011612,
+          "far": 100.0
+        }
+      },
+      "entities": [
+        {
+          "id": "ground",
+          "transform": {
+            "position": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sprite": {
+            "asset_id": "terrain",
+            "size": [
+              20.0,
+              11.25
+            ],
+            "color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "weather": {
+              "paving": [
+                "ground"
+              ],
+              "rain_layers": [],
+              "rain": 0.0,
+              "wind_seed": 0,
+              "wind_strength": 0.0,
+              "particle_acceleration": 0.0,
+              "solar": {
+                "start_hour": 14.0,
+                "seconds_per_day": 64.0,
+                "night_tint": [
+                  0.12999999523162842,
+                  0.1899999976158142,
+                  0.3700000047683716
+                ],
+                "twilight_tint": [
+                  1.0,
+                  0.46000000834465027,
+                  0.2199999988079071
+                ],
+                "lamps": [
+                  "lantern0",
+                  "lantern1",
+                  "lantern2",
+                  "lantern3",
+                  "lantern4",
+                  "lantern5",
+                  "lantern6"
+                ]
+              },
+              "track_spacing": 0.25999999046325684,
+              "leaf_layers": [
+                "layer0",
+                "layer1"
+              ],
+              "growth_layers": [
+                "layer2"
+              ],
+              "phases": [
+                {
+                  "duration_secs": 12.0,
+                  "transition_secs": 0.0,
+                  "rain": 0.0,
+                  "snowfall": 0.5799999833106995,
+                  "thaw": 0.0,
+                  "leaf_rate": -0.11999999731779099,
+                  "wind_strength": 0.5
+                },
+                {
+                  "duration_secs": 5.0,
+                  "transition_secs": 0.0,
+                  "rain": 0.0,
+                  "snowfall": 0.0,
+                  "thaw": 0.0
+                },
+                {
+                  "duration_secs": 10.0,
+                  "transition_secs": 0.0,
+                  "rain": 0.0,
+                  "snowfall": 0.0,
+                  "thaw": 1.0
+                },
+                {
+                  "duration_secs": 9.0,
+                  "transition_secs": 0.0,
+                  "rain": 0.0,
+                  "snowfall": 0.0,
+                  "thaw": 0.0,
+                  "growth_rate": 0.14000000059604645
+                },
+                {
+                  "duration_secs": 10.0,
+                  "transition_secs": 0.0,
+                  "rain": 0.8799999952316284,
+                  "snowfall": 0.0,
+                  "thaw": 0.0,
+                  "growth_rate": -0.14000000059604645
+                },
+                {
+                  "duration_secs": 12.0,
+                  "transition_secs": 0.0,
+                  "rain": 0.0,
+                  "snowfall": 0.0,
+                  "thaw": 0.0,
+                  "leaf_rate": 0.10000000149011612,
+                  "wind_strength": 0.800000011920929
+                },
+                {
+                  "duration_secs": 6.0,
+                  "transition_secs": 0.0,
+                  "rain": 0.0,
+                  "snowfall": 0.0,
+                  "thaw": 0.0
+                }
+              ],
+              "repeat": true
+            }
+          }
+        },
+        {
+          "id": "canopy",
+          "transform": {
+            "position": [
+              0.0,
+              0.0,
+              -0.8999999761581421
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sprite": {
+            "asset_id": "canopy",
+            "size": [
+              20.0,
+              11.25
+            ],
+            "color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "id": "layer0",
+          "transform": {
+            "position": [
+              0.0,
+              0.0,
+              -0.800000011920929
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sprite": {
+            "asset_id": "layer0",
+            "size": [
+              20.0,
+              11.25
+            ],
+            "color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "id": "layer1",
+          "transform": {
+            "position": [
+              0.0,
+              0.0,
+              -0.699999988079071
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sprite": {
+            "asset_id": "layer1",
+            "size": [
+              20.0,
+              11.25
+            ],
+            "color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "id": "layer2",
+          "transform": {
+            "position": [
+              0.0,
+              0.0,
+              -0.6000000238418579
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sprite": {
+            "asset_id": "layer2",
+            "size": [
+              20.0,
+              11.25
+            ],
+            "color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "id": "keeper",
+          "transform": {
+            "position": [
+              -1.7464114427566528,
+              -0.44281914830207825,
+              1.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sprite": {
+            "asset_id": "keeper",
+            "size": [
+              0.7599999904632568,
+              0.9879999756813049
+            ],
+            "color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "player_controller": {
+              "speed": 3.1
+            },
+            "collider": {
+              "half_extents": [
+                0.20000000298023224,
+                0.20999999344348907
+              ]
+            }
+          }
+        },
+        {
+          "id": "trail",
+          "transform": {
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "bounds_box": {
+              "min": [
+                -7.400000095367432,
+                -4.099999904632568
+              ],
+              "max": [
+                7.0,
+                4.199999809265137
+              ]
+            }
+          }
+        },
+        {
+          "id": "barrier0",
+          "transform": {
+            "position": [
+              -6.172248840332031,
+              3.327127695083618,
+              0.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "collider": {
+              "half_extents": [
+                3.8875598907470703,
+                2.571770429611206
+              ]
+            },
+            "wall": {
+              "variant": "stone"
+            }
+          }
+        },
+        {
+          "id": "barrier1",
+          "transform": {
+            "position": [
+              5.550239086151123,
+              -3.5305850505828857,
+              0.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "collider": {
+              "half_extents": [
+                5.023923397064209,
+                2.452153205871582
+              ]
+            },
+            "wall": {
+              "variant": "stone"
+            }
+          }
+        },
+        {
+          "id": "barrier2",
+          "transform": {
+            "position": [
+              7.464114665985107,
+              0.7180851101875305,
+              0.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "collider": {
+              "half_extents": [
+                2.9904305934906006,
+                0.8373205661773682
+              ]
+            },
+            "wall": {
+              "variant": "stone"
+            }
+          }
+        },
+        {
+          "id": "barrier3",
+          "transform": {
+            "position": [
+              -0.31100478768348694,
+              4.1888298988342285,
+              0.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "collider": {
+              "half_extents": [
+                1.7942583560943604,
+                1.584928274154663
+              ]
+            },
+            "wall": {
+              "variant": "stone"
+            }
+          }
+        },
+        {
+          "id": "barrier4",
+          "transform": {
+            "position": [
+              -7.476076602935791,
+              -2.2739362716674805,
+              0.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "collider": {
+              "half_extents": [
+                2.09330153465271,
+                1.465311050415039
+              ]
+            },
+            "wall": {
+              "variant": "stone"
+            }
+          }
+        },
+        {
+          "id": "barrier5",
+          "transform": {
+            "position": [
+              -1.4354066848754883,
+              -4.392287254333496,
+              0.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "collider": {
+              "half_extents": [
+                2.3624401092529297,
+                1.405502438545227
+              ]
+            },
+            "wall": {
+              "variant": "stone"
+            }
+          }
+        },
+        {
+          "id": "barrier6",
+          "transform": {
+            "position": [
+              8.899521827697754,
+              3.08776593208313,
+              0.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "collider": {
+              "half_extents": [
+                1.226076602935791,
+                2.5418660640716553
+              ]
+            },
+            "wall": {
+              "variant": "stone"
+            }
+          }
+        },
+        {
+          "id": "barrier7",
+          "transform": {
+            "position": [
+              3.3971292972564697,
+              0.35904255509376526,
+              0.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "collider": {
+              "half_extents": [
+                1.6148325204849243,
+                0.32894736528396606
+              ]
+            },
+            "wall": {
+              "variant": "stone"
+            }
+          }
+        },
+        {
+          "id": "lantern0",
+          "transform": {
+            "position": [
+              -4.928229808807373,
+              -1.1968084573745728,
+              0.4000000059604645
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "point_light": {
+              "color": [
+                1.0,
+                0.44999998807907104,
+                0.11999999731779099
+              ],
+              "radius": 2.4000000953674316,
+              "intensity": 2.700000047683716,
+              "falloff": 2.0
+            }
+          }
+        },
+        {
+          "id": "lantern1",
+          "transform": {
+            "position": [
+              3.193779945373535,
+              2.4414894580841064,
+              0.4000000059604645
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "point_light": {
+              "color": [
+                1.0,
+                0.44999998807907104,
+                0.11999999731779099
+              ],
+              "radius": 2.4000000953674316,
+              "intensity": 2.700000047683716,
+              "falloff": 2.0
+            }
+          }
+        },
+        {
+          "id": "lantern2",
+          "transform": {
+            "position": [
+              2.1770334243774414,
+              4.4760637283325195,
+              0.4000000059604645
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "point_light": {
+              "color": [
+                1.0,
+                0.44999998807907104,
+                0.11999999731779099
+              ],
+              "radius": 2.4000000953674316,
+              "intensity": 2.700000047683716,
+              "falloff": 2.0
+            }
+          }
+        },
+        {
+          "id": "lantern3",
+          "transform": {
+            "position": [
+              -3.720095634460449,
+              2.1542553901672363,
+              0.4000000059604645
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "point_light": {
+              "color": [
+                1.0,
+                0.44999998807907104,
+                0.11999999731779099
+              ],
+              "radius": 2.4000000953674316,
+              "intensity": 2.700000047683716,
+              "falloff": 2.0
+            }
+          }
+        },
+        {
+          "id": "lantern4",
+          "transform": {
+            "position": [
+              -4.401913642883301,
+              3.6382977962493896,
+              0.4000000059604645
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "point_light": {
+              "color": [
+                1.0,
+                0.44999998807907104,
+                0.11999999731779099
+              ],
+              "radius": 2.4000000953674316,
+              "intensity": 2.700000047683716,
+              "falloff": 2.0
+            }
+          }
+        },
+        {
+          "id": "lantern5",
+          "transform": {
+            "position": [
+              -6.674641132354736,
+              1.9747340679168701,
+              0.4000000059604645
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "point_light": {
+              "color": [
+                1.0,
+                0.44999998807907104,
+                0.11999999731779099
+              ],
+              "radius": 2.4000000953674316,
+              "intensity": 2.700000047683716,
+              "falloff": 2.0
+            }
+          }
+        },
+        {
+          "id": "lantern6",
+          "transform": {
+            "position": [
+              6.435406684875488,
+              4.045212745666504,
+              0.4000000059604645
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "point_light": {
+              "color": [
+                0.11999999731779099,
+                0.949999988079071,
+                1.0
+              ],
+              "radius": 2.4000000953674316,
+              "intensity": 2.700000047683716,
+              "falloff": 2.0
+            }
+          }
+        },
+        {
+          "id": "wisp",
+          "transform": {
+            "position": [
+              0.0,
+              0.0,
+              1.2000000476837158
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sprite": {
+            "asset_id": "spark",
+            "size": [
+              1.399999976158142,
+              1.399999976158142
+            ],
+            "color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "point_light": {
+              "color": [
+                0.2800000011920929,
+                0.8399999737739563,
+                1.0
+              ],
+              "radius": 3.799999952316284,
+              "intensity": 1.649999976158142,
+              "falloff": 2.0
+            }
+          }
+        },
+        {
+          "id": "ember0",
+          "transform": {
+            "position": [
+              -3.99521541595459,
+              -1.795212745666504,
+              1.100000023841858
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sprite": {
+            "asset_id": "spark",
+            "size": [
+              0.8999999761581421,
+              0.8999999761581421
+            ],
+            "color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "point_light": {
+              "color": [
+                1.0,
+                0.5600000023841858,
+                0.10000000149011612
+              ],
+              "radius": 1.0,
+              "intensity": 1.0499999523162842,
+              "falloff": 2.0
+            }
+          }
+        },
+        {
+          "id": "ember1",
+          "transform": {
+            "position": [
+              -0.04784689098596573,
+              1.0053191184997559,
+              1.100000023841858
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sprite": {
+            "asset_id": "spark",
+            "size": [
+              0.8999999761581421,
+              0.8999999761581421
+            ],
+            "color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "point_light": {
+              "color": [
+                1.0,
+                0.5600000023841858,
+                0.10000000149011612
+              ],
+              "radius": 1.0,
+              "intensity": 1.0499999523162842,
+              "falloff": 2.0
+            }
+          }
+        },
+        {
+          "id": "ember2",
+          "transform": {
+            "position": [
+              3.2775120735168457,
+              1.579787254333496,
+              1.100000023841858
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sprite": {
+            "asset_id": "spark",
+            "size": [
+              0.8999999761581421,
+              0.8999999761581421
+            ],
+            "color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "components": {
+            "point_light": {
+              "color": [
+                1.0,
+                0.5600000023841858,
+                0.10000000149011612
+              ],
+              "radius": 1.0,
+              "intensity": 1.0499999523162842,
+              "falloff": 2.0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

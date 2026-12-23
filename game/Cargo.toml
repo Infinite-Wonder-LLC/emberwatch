@@ -1,0 +1,13 @@
+[package]
+name = "frostlight"
+version = "0.1.0"
+edition = "2021"
+publish = false
+repository = "https://github.com/Infinite-Wonder-LLC/emberwatch"
+[workspace]
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+starforge-engine = { path = "../../starforge-drift-main/runtime-rust/engine", default-features = false, features = ["wasm"] }
+starforge-schema = { path = "../../starforge-drift-main/schema" }
+wasm-bindgen = "0.2.129"

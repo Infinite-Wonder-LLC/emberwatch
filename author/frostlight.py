@@ -1,0 +1,76 @@
+"""Author Frostlight with the Starforge Drift Python CDK."""
+
+from pathlib import Path
+
+from starforge import builders as b
+
+ROOT = Path(__file__).resolve().parents[1] / "docs"
+SIZE = (20, 11.25)
+
+
+def point(x, y, z=0):
+    """Convert painted landmark coordinates to positive-up world units."""
+    return (x / 1672 * 20 - 10, 5.625 - y / 940 * 11.25, z)
+
+
+def project():
+    scene = b.scene("crossing", "Frostlight").camera(pos=(0, 0, 10), half_height=5.625)
+    scene.sprite("ground", asset_id="terrain", pos=(0, 0, -1), size=SIZE)
+    scene.sprite("canopy", asset_id="canopy", pos=(0, 0, -0.9), size=SIZE)
+    for i in range(3):
+        scene.sprite(f"layer{i}", asset_id=f"layer{i}", pos=(0, 0, -0.8 + i / 10), size=SIZE)
+    scene.player("keeper", pos=point(690, 507, 1), speed=3.1, asset_id="keeper",
+                 color=(1, 1, 1, 1), size=(0.76, 0.988), half_extents=(0.2, 0.21))
+    scene.bounds("trail", min_xy=(-7.4, -4.1), max_xy=(7, 4.2))
+    for i, (x, y, w, h) in enumerate([
+        (320, 192, 650, 430), (1300, 765, 840, 410), (1460, 410, 500, 140),
+        (810, 120, 300, 265), (211, 660, 350, 245), (716, 837, 395, 235),
+        (1580, 212, 205, 425), (1120, 440, 270, 55),
+    ]):
+        name = f"barrier{i}"
+        scene.spatial_entity(name, pos=point(x, y))
+        scene.attach_wall(name, half_extents=(w / 167.2, h / 167.2))
+
+    lamps = []
+    for i, (x, y) in enumerate([(424, 570), (1103, 266), (1018, 96), (525, 290),
+                                (468, 166), (278, 305), (1374, 132)]):
+        name = f"lantern{i}"
+        lamps.append(name)
+        scene.point_light(name, pos=point(x, y, 0.4), radius=2.4, intensity=2.7,
+                          color=(1, 0.45, 0.12) if i < 6 else (0.12, 0.95, 1))
+    scene.point_light("wisp", pos=(0, 0, 1.2), asset_id="spark", size=(1.4, 1.4),
+                      radius=3.8, intensity=1.65, color=(0.28, 0.84, 1))
+    for i, (x, y) in enumerate([(502, 620), (832, 386), (1110, 338)]):
+        scene.point_light(f"ember{i}", pos=point(x, y, 1.1), asset_id="spark",
+                          size=(0.9, 0.9), radius=1, intensity=1.05, color=(1, 0.56, 0.1))
+
+    scene.attach_weather(
+        "ground", paving=["ground"], track_spacing=0.26,
+        leaf_layers=["layer0", "layer1"], growth_layers=["layer2"],
+        solar=b.solar_cycle(start_hour=14, seconds_per_day=64, lamps=lamps,
+                            night_tint=(0.13, 0.19, 0.37)),
+        phases=[
+            b.weather_phase(12, snowfall=0.58, leaf_rate=-0.12, wind_strength=0.5),
+            b.weather_phase(5),
+            b.weather_phase(10, thaw=1),
+            b.weather_phase(9, growth_rate=0.14),
+            b.weather_phase(10, rain=0.88, growth_rate=-0.14),
+            b.weather_phase(12, leaf_rate=0.1, wind_strength=0.8),
+            b.weather_phase(6),
+        ], repeat=True,
+    )
+    game = b.project("Frostlight", schema_version=2)
+    for asset in ("terrain", "canopy", "relief", "spark", "keeper", "layer0", "layer1", "layer2"):
+        game.sprite_asset(asset, f"assets/{asset}.png")
+    return game.scene(scene, initial=True).build()
+
+
+if __name__ == "__main__":
+    model = project()
+    model.synthesize(ROOT / "project.json")
+    model.synthesize(ROOT / "project.pb", format="proto")
+
+    source = Path(__file__).read_text(encoding="utf-8")
+    start = source.index("    scene.attach_weather(")
+    end = source.index("    game = b.project", start)
+    (ROOT / "forecast.txt").write_bytes(source[start:end].encode())

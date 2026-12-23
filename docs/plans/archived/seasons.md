@@ -62,3 +62,22 @@ Edge verified playback, four modes, seeking to frame 120, dragging the
 divider, mobile width and launching docs/village.html. The local server
 did not support byte range seeking, so playback uses a downloaded blob.
 The previous playable game remains separate. No native runtime changes.
+
+## Public CDK showcase
+
+Use the real starforge-game wasm target with a new Python CDK scene and
+public Frostlight art. Keep engine sources private. Validate both project
+formats, test the browser runtime and publish only game code, data and
+compiled runtime outputs. Keep Dreamworld captures local for review.
+
+## CDK delivery audit
+
+The Frostlight game replaces both the independent software renderer and
+the comparison player. author/frostlight.py drives eight assets, lighting,
+collision, solar time and weather. game/src/lib.rs plugs the quest, relief,
+shadow casters and wisp into the actual Starforge browser loop. The final
+scene uses a foreground mask to protect architectural detail during snowfall.
+Both generated formats passed the CLI. See BUILD.md and verify.py for checks.
+The browser uses WebGPU for the full feature set. Chromium can log that
+Windows ignores powerPreference. The browser platform owner can remove this
+note once Chromium honors the adapter hint. No engine source is distributed.

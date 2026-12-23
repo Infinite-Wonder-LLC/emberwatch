@@ -1,51 +1,67 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frostlight · Starforge Drift</title>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080f1d;color:#faf4e4;font:15px/1.45 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}
-main{width:min(1190px,94vw,calc(166vh - 460px));min-width:min(94vw,720px);padding:20px 0}
-header,footer,section,nav,.line{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+body{background:#080f1c;color:#f5eee3;font:15px/1.5 system-ui;margin:0;min-height:100svh;display:grid;place-items:center}
+main{width:min(1120px,95vw,max(700px,calc(172vh - 430px)));padding:18px 0}
+header,footer,section,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 header{margin-bottom:14px}
-h1{font: bold clamp(26px,4vw,42px)/1.1 Georgia,serif;margin:3px 0}
-small{color:#f4bb77;letter-spacing:.18em;font-weight:bold;font-size:11px}
-a{color:#ffd098;text-underline-offset:4px}
-header a{border:1px solid #766147;border-radius:6px;padding:9px 14px;text-decoration:none}
-button{background:#152137;color:#e6ecfb;border:1px solid #354460;border-radius:6px;cursor:pointer;padding:9px 14px;font:inherit}
-button[aria-pressed=true],button:hover,header a:hover{background:#ffce8d;color:#131522}
-figure{margin:0;position:relative;outline:1px solid #44546c;touch-action:none;cursor:ew-resize}
-canvas{width:100%;display:block;image-rendering:pixelated;background:center / cover url(winter.png)}
-#divider{position:absolute;top:0;bottom:0;width:2px;background:#fff3cd;box-shadow:0 0 5px #0009;pointer-events:none}
-#divider:before{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#fff3cd;color:#181728;width:35px;text-align:center;line-height:35px;font-size:21px}
-.tag{position:absolute;top:12px;background:#060b17d9;border:1px solid #ffffff40;padding:5px 11px;border-radius:5px;pointer-events:none;font-size:13px}
-#before{left:12px}#after{right:12px}
-section{margin:14px 0 8px}
-nav{gap:5px}
-.line{flex-wrap:nowrap}
-input{flex:1;min-width:50px;accent-color:#ffcb86;cursor:pointer}
-footer,p{font-size:14px;color:#b8c6dd}
-p{margin:8px 0 14px}footer{margin-top:12px;padding-top:10px;border-top:1px solid #263650}
-#pause{min-width:85px}
-output{font-variant-numeric:tabular-nums;color:#c0cfe3}
-@media(max-width:670px){button,header a{padding:7px 9px;font-size:13px}small{font-size:9px}.tag{font-size:10px;padding:3px 6px}nav{justify-content:flex-start}body{align-items:start}#pause{min-width:60px}}
+small{color:#ffbc72;font-size:11px;letter-spacing:.18em;font-weight:bold}
+h1{font:bold clamp(28px,4vw,40px)/1.1 Georgia,serif;margin:2px 0}
+canvas{display:block;width:100%;aspect-ratio:16/9;height:auto;touch-action:none;image-rendering:pixelated;outline:1px solid #364966}
+section{padding:12px 0;border-bottom:1px solid #2b3951;font-variant-numeric:tabular-nums;color:#b0c5de}
+b,output{color:#ffd093}
+a{color:#9fe6f6;text-underline-offset:4px}
+footer,p{color:#afc0d7;font-size:14px}
+button{background:#18243b;color:inherit;border:1px solid #3e506a;border-radius:6px;padding:8px 13px;font:inherit;cursor:pointer}
+button:hover{border-color:#ffc171}
+#quest{font-weight:bold}
+#status:empty{display:none}
+#status{color:#ffd093}
+@media(max-width:650px){section{font-size:13px;gap:6px 12px}main{width:94vw}body{align-items:start}}
+summary{cursor:pointer;color:#9fe6f6}details{margin-top:12px;font-size:14px}
+pre{overflow:auto;background:#101e32;color:#ffdfae;padding:14px;max-height:40vh}
 </style>
 <main>
-<header><div><small>STARFORGE DRIFT &nbsp; / &nbsp; 2D LIGHTING</small><h1>Frostlight</h1></div>
-<a href="village.html">Play the weather game →</a></header>
-<figure aria-label="Drag across the winter village to compare lighting">
-<canvas width="768" height="432" aria-label="A cyan wisp travels between the apothecary and a frozen forest shrine"></canvas>
-<div id="divider" hidden></div><span class="tag" id="before" hidden></span><span class="tag" id="after">Full lighting</span>
-</figure>
-<section><nav aria-label="Lighting comparison">
-<button>Full lighting</button><button>Shadows</button><button>Sprite relief</button><button>Color bounce</button></nav>
-<button id="compare" aria-pressed="false">Split view</button></section>
-<p id="hint"></p>
-<div class="line"><button id="pause">Loading…</button><input aria-label="Animation frame" type="range" min="0" max="119" value="0"><output>001 / 120</output></div>
-<footer><span>Native Starforge Drift captures · Rust / wgpu · 768 × 432</span>
-<a href="https://github.com/Infinite-Wonder-LLC/emberwatch#how-frostlight-works">How it works</a></footer>
-<video muted playsinline loop preload="auto" hidden></video>
-</main>
-<script type="module" src="frost.js"></script>
+<header><div><small>STARFORGE DRIFT &nbsp; / &nbsp; PYTHON CDK</small><h1>Frostlight</h1></div>
+<nav><output id="quest">Find the three sparks</output><button onclick="location.reload()">Restart</button></nav></header>
+<canvas id="starforge-canvas" width="768" height="432" tabindex="0" aria-label="Snowy apothecary trail. Walk with WASD or the arrow keys."></canvas>
+<div id="starforge-safe-area-probe" hidden></div>
+<p id="status" role="status">Loading Starforge Drift…</p>
+<section aria-label="Live engine readings"><b id="clock">—</b><span>Snow <output id="snow">—</output></span><span>Wetness <output id="wet">—</output></span><span>Leaves <output id="leaves">—</output></span><span>Footprints <output id="tracks">—</output></span></section>
+<p>Walk with <b>WASD</b> or the <b>arrow keys</b>. Collect three sparks along the stone path. Watch snow fill your tracks, thaw into water and give way to flowers and autumn leaves.</p>
+<footer><span id="backend">Starforge Drift · Rust / WebAssembly</span><nav><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/author/frostlight.py">Python scene</a><a href="https://github.com/Infinite-Wonder-LLC/emberwatch/blob/main/game/src/lib.rs">Rust gameplay</a></nav></footer>
+<details><summary>See the Python CDK forecast behind this scene</summary>
+<p>Python defines each phase in seconds. Starforge simulates the weather, footprints and sunlight in Rust. The readings above come from the engine at the keeper’s position.</p>
+<pre id="source">Loading forecast…</pre><a href="project.json">Synthesized JSON</a> · <a href="project.pb" download>Download protobuf</a>
+</details></main>
+<script type="module">
+const el = id => document.getElementById(id)
+const percent = n => Math.round(n*100)+'%'
+fetch('forecast.txt').then(r=>{if(!r.ok) throw Error();return r.text()}).then(s=>el('source').textContent=s).catch(()=>el('source').textContent='Forecast unavailable. Follow the Python scene link above.')
+let live = false
+window.showReadings = (hour,snow,wet,leaves,tracks,count,rain,flakes) => {
+  if (!live) {
+    live = true
+    const canvas=el('starforge-canvas')
+    const backend=canvas.getContext('webgpu')?'WebGPU':canvas.getContext('webgl2')?'WebGL2':'Canvas 2D'
+    el('backend').textContent='Starforge Drift · '+backend+' · 558cddc9'
+    el('status').textContent=backend==='Canvas 2D'?'Reduced graphics. Use a WebGPU browser for snow, reflections and relief.':''
+  }
+  el('clock').textContent=[Math.floor(hour),Math.floor(hour*60)%60].map(n=>String(n).padStart(2,'0')).join(':')+' · '+(flakes>0?'Snowfall':rain>0?'Rain':snow>0&&wet>0?'Thaw':'Clear')
+  el('snow').textContent=percent(snow)
+  el('wet').textContent=percent(wet)
+  el('leaves').textContent=percent(leaves)
+  el('tracks').textContent=tracks
+  el('quest').textContent=count===3?'✦ All sparks rescued!':'✦ Sparks '+count+' / 3'
+}
+function failed(){el('status').textContent='Starforge could not start. Try a desktop browser with WebGPU enabled.'}
+window.addEventListener('unhandledrejection',failed)
+try {const {default:init}=await import('./frostlight.js');await init()} catch(e){failed();console.error(e)}
+setTimeout(()=>{if(!live)failed()},25000)
+</script>
 </html>
